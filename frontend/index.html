@@ -1,0 +1,332 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agentic SOC | Security Operations Console</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="dashboard">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+        <div class="brand">
+            <h1>AGENTIC <span>SOC</span></h1>
+            <p>Security Operations</p>
+        </div>
+
+        <nav>
+            <a href="#" class="nav-link active">▦ Dashboard</a>
+            <a href="#alerts-section" class="nav-link">◈ Alert Queue</a>
+            <a href="#cases-section" class="nav-link">▣ Cases</a>
+            <a href="#reports-section" class="nav-link">▤ Reports</a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <span class="status-dot"></span>
+            SYSTEM ONLINE
+        </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <header class="topbar">
+            <div>
+                <h2>Security Operations Centre</h2>
+                <p>AI-powered threat detection and investigation</p>
+            </div>
+
+            <div class="system-status">
+                <span class="status-dot"></span>
+                <span id="system-status">Connecting...</span>
+            </div>
+        </header>
+
+        <!-- DASHBOARD -->
+        <section class="welcome">
+            <div>
+                <h2>Security Overview</h2>
+                <p>Monitor threats, investigate incidents and manage security cases.</p>
+            </div>
+            <div class="date-display" id="current-date"></div>
+        </section>
+
+        <!-- STATISTICS -->
+        <section class="stats">
+
+            <div class="stat-card">
+                <p>Total Alerts</p>
+                <h2 id="total-alerts">0</h2>
+                <span>Detected events</span>
+            </div>
+
+            <div class="stat-card critical">
+                <p>Critical Alerts</p>
+                <h2 id="critical-alerts">0</h2>
+                <span>Highest priority</span>
+            </div>
+
+            <div class="stat-card high">
+                <p>High Alerts</p>
+                <h2 id="high-alerts">0</h2>
+                <span>Requires attention</span>
+            </div>
+
+            <div class="stat-card medium">
+                <p>Medium Alerts</p>
+                <h2 id="medium-alerts">0</h2>
+                <span>Monitor activity</span>
+            </div>
+
+        </section>
+
+        <!-- ALERT QUEUE -->
+        <section class="alerts-section" id="alerts-section">
+
+            <div class="section-heading">
+                <div>
+                    <h2>Security Alert Queue</h2>
+                    <p>High and critical security events</p>
+                </div>
+
+                <span id="last-updated">Waiting for data...</span>
+            </div>
+
+            <div class="alert-controls">
+
+                <input
+                    type="search"
+                    id="alert-search"
+                    placeholder="Search threat, username or IP..."
+                >
+
+                <select id="severity-filter">
+                    <option value="ALL">All Severities</option>
+                    <option value="CRITICAL">Critical</option>
+                    <option value="HIGH">High</option>
+                </select>
+
+                <button id="refresh-button" type="button">
+                    ↻ Refresh
+                </button>
+
+            </div>
+
+            <div class="queue-summary">
+                <span id="queue-count">0 alerts</span>
+                <span id="filter-status">Showing all alerts</span>
+            </div>
+
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Severity</th>
+                            <th>Threat</th>
+                            <th>Username</th>
+                            <th>Source IP</th>
+                            <th>Timestamp</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="alerts-table">
+                        <tr>
+                            <td colspan="6">Loading security alerts...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="pagination">
+                <button id="previous-page" type="button" disabled>
+                    Previous
+                </button>
+
+                <span id="page-info">Page 1</span>
+
+                <button id="next-page" type="button" disabled>
+                    Next
+                </button>
+            </div>
+
+        </section>
+
+        <!-- CASES SECTION -->
+        <section class="placeholder-section" id="cases-section">
+
+            <div class="section-heading">
+                <div>
+                    <h2>Incident Cases</h2>
+                    <p>Investigated and tracked security incidents</p>
+                </div>
+            </div>
+
+            <div id="cases-container">
+                <div class="empty-state">
+                    <h3>Loading Cases...</h3>
+                    <p>Incident records will appear here.</p>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- DAILY CLIENT REPORTS -->
+        <section class="placeholder-section" id="reports-section">
+
+            <div class="section-heading">
+                <div>
+                    <h2>Security Reports</h2>
+                    <p>Daily security summaries and incident reports</p>
+                </div>
+
+                <span class="section-status">REPORTING CENTRE</span>
+            </div>
+
+            <!-- REPORT GENERATOR -->
+            <div class="report-generator">
+
+                <div class="report-heading">
+                    <div>
+                        <h3>Daily Client Reports</h3>
+                        <p>Generate security activity summaries and investigation findings.</p>
+                    </div>
+                </div>
+
+                <div class="report-controls">
+
+                    <div class="report-date-control">
+                        <label for="report-date">Report Date</label>
+                        <input
+                            type="date"
+                            id="report-date"
+                        >
+                    </div>
+
+                    <button
+                        type="button"
+                        id="generate-report-button"
+                    >
+                        Generate Daily Report
+                    </button>
+
+                </div>
+
+            </div>
+
+            <!-- REPORT OUTPUT -->
+            <div id="daily-report-output">
+
+                <div class="report-overview">
+
+                    <div class="report-overview-heading">
+                        <div>
+                            <h3>Security Activity Summary</h3>
+                            <p id="report-period">Select a date to generate a report.</p>
+                        </div>
+
+                        <span id="report-status">Awaiting Report</span>
+                    </div>
+
+                    <div class="report-stat-grid">
+
+                        <div class="report-stat-card">
+                            <span>Total Events</span>
+                            <h2 id="report-total-events">--</h2>
+                        </div>
+
+                        <div class="report-stat-card">
+                            <span>Critical Alerts</span>
+                            <h2 id="report-critical-alerts">--</h2>
+                        </div>
+
+                        <div class="report-stat-card">
+                            <span>High Alerts</span>
+                            <h2 id="report-high-alerts">--</h2>
+                        </div>
+
+                        <div class="report-stat-card">
+                            <span>Investigated Cases</span>
+                            <h2 id="report-investigated-cases">--</h2>
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <!-- THREAT SUMMARY -->
+                <div class="report-content-card">
+
+                    <h3>Threat Activity</h3>
+
+                    <div id="report-threat-summary">
+                        <p class="report-empty">
+                            Threat activity statistics will appear after report generation.
+                        </p>
+                    </div>
+
+                </div>
+
+                <!-- INVESTIGATION FINDINGS -->
+                <div class="report-content-card">
+
+                    <h3>Investigation Findings</h3>
+
+                    <div id="report-investigation-findings">
+                        <p class="report-empty">
+                            Analyst investigation findings will appear here.
+                        </p>
+                    </div>
+
+                </div>
+
+                <!-- RECOMMENDATIONS -->
+                <div class="report-content-card">
+
+                    <h3>Security Recommendations</h3>
+
+                    <div id="report-recommendations">
+                        <p class="report-empty">
+                            Security recommendations will appear here after analysis.
+                        </p>
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- REPORT HISTORY -->
+            <div class="report-history">
+
+                <div class="section-heading">
+                    <div>
+                        <h3>Report History</h3>
+                        <p>Previously generated daily security reports</p>
+                    </div>
+                </div>
+
+                <div id="report-history-list">
+                    <div class="report-empty">
+                        No reports generated yet.
+                    </div>
+                </div>
+
+            </div>
+
+        </section>
+
+        <footer>
+            Agentic SOC Triage Console | FastAPI | Local AI Investigation
+        </footer>
+
+    </main>
+
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>

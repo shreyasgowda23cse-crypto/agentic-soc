@@ -1,0 +1,16 @@
+
+services:
+  soc-api:
+    build: .
+    container_name: agentic-soc-api
+
+    ports:
+      - "127.0.0.1:8000:8000"
+
+    environment:
+      OLLAMA_URL: "http://host.docker.internal:11434/api/chat"
+
+    volumes:
+      - ./data/incidents:/app/data/incidents
+
+    restart: unless-stopped
