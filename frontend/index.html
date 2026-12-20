@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -8,6 +7,24 @@
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
+
+<!-- ANALYST LOGIN -->
+<div id="login-overlay" class="login-overlay" hidden>
+    <form id="login-form" class="login-card">
+        <h1>AGENTIC <span>SOC</span></h1>
+        <p>Sign in with your analyst account.</p>
+
+        <label for="login-username">Username</label>
+        <input id="login-username" type="text" autocomplete="username" required>
+
+        <label for="login-password">Password</label>
+        <input id="login-password" type="password" autocomplete="current-password" required>
+
+        <p id="login-error" class="login-error" role="alert"></p>
+
+        <button type="submit" id="login-submit">Sign in</button>
+    </form>
+</div>
 
 <div class="dashboard">
 
@@ -23,6 +40,7 @@
             <a href="#alerts-section" class="nav-link">◈ Alert Queue</a>
             <a href="#cases-section" class="nav-link">▣ Cases</a>
             <a href="#reports-section" class="nav-link">▤ Reports</a>
+            <a href="ops.html" class="nav-link">◧ Traces &amp; Health</a> <!-- NEW -->
         </nav>
 
         <div class="sidebar-footer">
@@ -40,9 +58,16 @@
                 <p>AI-powered threat detection and investigation</p>
             </div>
 
-            <div class="system-status">
-                <span class="status-dot"></span>
-                <span id="system-status">Connecting...</span>
+            <div class="topbar-right">
+                <div class="system-status">
+                    <span class="status-dot"></span>
+                    <span id="system-status">Connecting...</span>
+                </div>
+
+                <div class="user-box">
+                    <span id="current-user">Not signed in</span>
+                    <button type="button" id="logout-button" hidden>Sign out</button>
+                </div>
             </div>
         </header>
 

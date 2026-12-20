@@ -1,4 +1,3 @@
-
 * {
     margin: 0;
     padding: 0;
@@ -119,6 +118,7 @@ body {
     display: flex;
     justify-content: space-between;
     align-items: center;
+    gap: 15px;
     padding-bottom: 25px;
     border-bottom: 1px solid var(--border);
 }
@@ -131,6 +131,12 @@ body {
     color: var(--muted);
     font-size: 12px;
     margin-top: 7px;
+}
+
+.topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 22px;
 }
 
 .system-status {
@@ -1081,6 +1087,107 @@ footer {
 }
 
 /* =========================================
+   ANALYST LOGIN AND USER BOX
+========================================= */
+
+.login-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(8, 13, 24, 0.96);
+}
+
+.login-card {
+    width: min(380px, 90vw);
+    padding: 32px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+}
+
+.login-card h1 {
+    font-size: 22px;
+    letter-spacing: 1.5px;
+    margin-bottom: 8px;
+}
+
+.login-card h1 span {
+    color: var(--cyan);
+}
+
+.login-card > p {
+    color: var(--muted);
+    font-size: 13px;
+    margin-bottom: 20px;
+}
+
+.login-card label {
+    display: block;
+    color: var(--muted);
+    font-size: 12px;
+    margin: 14px 0 8px;
+}
+
+.login-card input {
+    width: 100%;
+    background: var(--background);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--text);
+    padding: 12px;
+    font-size: 13px;
+    outline: none;
+}
+
+.login-card input:focus {
+    border-color: var(--cyan);
+}
+
+.login-card button {
+    width: 100%;
+    margin-top: 22px;
+    padding: 13px;
+    font-size: 13px;
+    font-weight: bold;
+    background: #123b4e;
+    border: 1px solid #24718a;
+}
+
+.login-card button:disabled {
+    cursor: wait;
+}
+
+.login-error {
+    min-height: 18px;
+    margin-top: 14px;
+    color: var(--red);
+    font-size: 12px;
+}
+
+.user-box {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.user-box button {
+    padding: 7px 12px;
+    font-size: 11px;
+    color: var(--red);
+    background: #351b25;
+    border: 1px solid #7f1d35;
+}
+
+.user-box button:hover:not(:disabled) {
+    background: #4a2230;
+}
+
+/* =========================================
    RESPONSIVE DESIGN
 ========================================= */
 
@@ -1101,6 +1208,12 @@ footer {
 
     .detail-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .topbar-right {
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 10px;
     }
 }
 
@@ -1155,6 +1268,10 @@ footer {
     .topbar {
         align-items: flex-start;
         flex-direction: column;
+    }
+
+    .topbar-right {
+        align-items: flex-start;
     }
 
     .alert-controls {

@@ -1,16 +1,18 @@
-
 services:
-  soc-api:
+  app:
     build: .
-    container_name: agentic-soc-api
-
     ports:
-      - "127.0.0.1:8000:8000"
-
+      - "127.0.0.1:8000:8000"   # local-only by default
     environment:
-      OLLAMA_URL: "http://host.docker.internal:11434/api/chat"
-
+      OLLAMA_URL: http://ollama:11434/api/chat
+      OLLAMA_MODEL: gemma3:4b
     volumes:
-      - ./data/incidents:/app/data/incidents
-
-    restart: unless-stopped
+      - ./data:/app/data        # SQLite database and sample events
+    depends_on:
+      - ollama
+  ollama:
+    image: ollama/ollama
+    volumes:
+      - ollama_models:/root/.ollama
+volumes:
+  ollama_models:

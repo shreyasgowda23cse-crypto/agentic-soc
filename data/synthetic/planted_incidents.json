@@ -1,0 +1,159 @@
+[
+  {
+    "id": "INC-01",
+    "name": "Brute force then successful login",
+    "expected": "TRUE_POSITIVE",
+    "why": "12 failures in 12 minutes from an external IP, then a success",
+    "event_ids": [
+      770487,
+      216739,
+      126225,
+      877572,
+      388389,
+      356787,
+      334053,
+      246316,
+      872246,
+      207473,
+      809570,
+      876646,
+      671858
+    ]
+  },
+  {
+    "id": "INC-02",
+    "name": "New local admin account created",
+    "expected": "TRUE_POSITIVE",
+    "why": "Account added to the administrators group from a shell",
+    "event_ids": [
+      191161
+    ]
+  },
+  {
+    "id": "INC-03",
+    "name": "Encoded hidden PowerShell from Word",
+    "expected": "TRUE_POSITIVE",
+    "why": "Encoded, hidden PowerShell started by winword.exe",
+    "event_ids": [
+      719176
+    ]
+  },
+  {
+    "id": "INC-04",
+    "name": "Decoy: forgotten password",
+    "expected": "FALSE_POSITIVE",
+    "why": "Decoy: user mistyped a password 6 times, then logged in (internal IP)",
+    "event_ids": [
+      542417,
+      133326,
+      131244,
+      198246,
+      329258,
+      343962,
+      629903
+    ]
+  },
+  {
+    "id": "INC-05",
+    "name": "Decoy: scheduled patch download",
+    "expected": "FALSE_POSITIVE",
+    "why": "Decoy: admin downloads a Windows update with Invoke-WebRequest",
+    "event_ids": [
+      731262
+    ]
+  },
+  {
+    "id": "INC-06",
+    "name": "Brute force then successful login",
+    "expected": "TRUE_POSITIVE",
+    "why": "15 failures from an external IP, then a success",
+    "event_ids": [
+      127824,
+      688508,
+      308496,
+      850800,
+      781453,
+      835392,
+      671412,
+      539898,
+      331148,
+      571029,
+      717889,
+      391704,
+      948749,
+      106814,
+      895667,
+      944962
+    ]
+  },
+  {
+    "id": "INC-07",
+    "name": "Encoded hidden PowerShell from Word",
+    "expected": "TRUE_POSITIVE",
+    "why": "Encoded, hidden PowerShell started by winword.exe",
+    "event_ids": [
+      267414
+    ]
+  },
+  {
+    "id": "INC-08",
+    "name": "New local admin account created",
+    "expected": "TRUE_POSITIVE",
+    "why": "Account added to the administrators group from a shell",
+    "event_ids": [
+      832052
+    ]
+  },
+  {
+    "id": "INC-09",
+    "name": "Decoy: kiosk login",
+    "expected": "FALSE_POSITIVE",
+    "why": "Decoy: shared kiosk, 5 failures then a success (internal IP)",
+    "event_ids": [
+      543143,
+      456778,
+      391369,
+      263032,
+      325772,
+      900581
+    ]
+  },
+  {
+    "id": "INC-10",
+    "name": "Brute force then successful login",
+    "expected": "TRUE_POSITIVE",
+    "why": "20 failures from an external IP, then a success",
+    "event_ids": [
+      452944,
+      207175,
+      197251,
+      498382,
+      201414,
+      476417,
+      988662,
+      460663,
+      733052,
+      377370,
+      946335,
+      145561,
+      865179,
+      581741,
+      662275,
+      230889,
+      496922,
+      182627,
+      678856,
+      407419,
+      969693
+    ]
+  },
+  {
+    "id": "INC-11",
+    "name": "Encoded hidden PowerShell from Word",
+    "expected": "TRUE_POSITIVE",
+    "why": "Encoded, hidden PowerShell started by winword.exe",
+    "event_ids": [
+      759176
+    ]
+  }
+]

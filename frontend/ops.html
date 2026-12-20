@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agentic SOC | Traces and Health</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .ops-wrap { max-width: 1200px; margin: 0 auto; padding: 30px 4%; }
+        .ops-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; gap: 15px; }
+        .ops-top a { color: var(--cyan); text-decoration: none; font-size: 13px; }
+        .ops-tabs { display: flex; gap: 10px; margin-bottom: 20px; }
+        .ops-tabs button.active { background: #1b4960; border-color: var(--cyan); }
+        .ops-error { color: var(--red); font-size: 13px; margin-bottom: 15px; min-height: 18px; }
+        .health-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+        .health-card { background: #0b1423; border: 1px solid var(--border); border-radius: 10px; padding: 20px; }
+
+        .health-card h3 { color: var(--cyan); font-size: 15px; margin-bottom: 14px; }
+        .kv { display: flex; justify-content: space-between; gap: 12px; padding: 7px 0; border-bottom: 1px solid #1e293b; font-size: 12px; }
+        .kv span:first-child { color: var(--muted); }
+        .kv span:last-child { text-align: right; overflow-wrap: anywhere; }
+        .badge { padding: 4px 9px; border-radius: 4px; font-size: 11px; font-weight: bold; }
+        .badge.ok { color: var(--green); background: #123322; }
+        .badge.bad { color: var(--red); background: #451d29; }
+        .badge.warn { color: var(--yellow); background: #403718; }
+        .trace-row { cursor: pointer; }
+        .step { background: #0b1422; border: 1px solid var(--border); border-radius: 8px; padding: 14px; margin-top: 12px; }
+        .step h4 { font-size: 13px; margin-bottom: 8px; }
+        .step .meta { color: var(--muted); font-size: 11px; margin-bottom: 8px; }
+        .step pre { white-space: pre-wrap; overflow-wrap: anywhere; color: #cbd5e1; font-size: 11px; line-height: 1.6; margin-top: 6px; }
+        .step.error { border-color: #7f1d35; }
+        @media (max-width: 800px) { .health-grid { grid-template-columns: 1fr; } }
+    </style>
+
+</head>
+<body>
+<div class="ops-wrap">
+
+    <div class="ops-top">
+        <div>
+            <h2>Agent Traces and System Health</h2>
+            <p style="color: var(--muted); font-size: 12px; margin-top: 6px;">
+                Every agent run with its lookups, prompts, tokens and timing.
+            </p>
+        </div>
+        <a href="index.html">&larr; Back to console</a>
+    </div>
+
+    <div class="ops-tabs">
+        <button type="button" id="tab-traces" class="active">Agent Traces</button>
+
+        <button type="button" id="tab-health">System Health</button>
+    </div>
+
+    <p class="ops-error" id="ops-error" role="alert"></p>
+
+    <section id="traces-view">
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Time</th><th>Threat</th><th>Status</th>
+                        <th>AI verdict</th><th>Model calls</th><th>Lookups</th>
+                        <th>Tokens</th><th>Duration</th>
+                    </tr>
+                </thead>
+                <tbody id="traces-body">
+
+                    <tr><td colspan="8">Loading traces...</td></tr>
+                </tbody>
+            </table>
+        </div>
+        <div id="trace-detail"></div>
+    </section>
+
+    <section id="health-view" hidden>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:15px;">
+            <div id="health-overall"></div>
+            <button type="button" id="health-refresh">Refresh</button>
+        </div>
+        <div class="health-grid" id="health-grid"></div>
+    </section>
+
+</div>
+
+
+<script>
+const token = sessionStorage.getItem("soc_session_token");
+
+if (!token) {
+    window.location.href = "index.html";
+}
+
+const errorBox = document.getElementById("ops-error");
+
+function el(tag, props, ...children) {
+    const node = document.createElement(tag);
+    Object.assign(node, props || {});
+    for (const child of children) {
+        node.append(child instanceof Node ? child : document.createTextNode(String(child)));
+    }
+
+    return node;
+}
+
+async function api(path) {
+    const response = await fetch(path, { headers: { Authorization: "Bearer " + token } });
+
+    if (response.status === 401) {
+        sessionStorage.removeItem("soc_session_token");
+        window.location.href = "index.html";
+        throw new Error("Signed out");
+    }
+
+    const data = await response.json().catch(() => ({}));
+
+    if (!response.ok) {
+        throw new Error(typeof data.detail === "string" ? data.detail : "Request failed (" + response.status + ")");
+
+    }
+
+    return data;
+}
+
+function showError(error) { errorBox.textContent = error ? error.message : ""; }
+function fmtTime(value) { return value ? new Date(value).toLocaleString() : "-"; }
+function fmtDuration(ms) { return ms == null ? "-" : (ms / 1000).toFixed(1) + " s"; }
+
+// ---------- tabs ----------
+
+const tabTraces = document.getElementById("tab-traces");
+const tabHealth = document.getElementById("tab-health");
+
+function showTab(name) {
+    document.getElementById("traces-view").hidden = name !== "traces";
+
+    document.getElementById("health-view").hidden = name !== "health";
+    tabTraces.classList.toggle("active", name === "traces");
+    tabHealth.classList.toggle("active", name === "health");
+    showError(null);
+    if (name === "health") loadHealth();
+}
+
+tabTraces.onclick = () => showTab("traces");
+tabHealth.onclick = () => showTab("health");
+
+// ---------- traces ----------
+
+async function loadTraces() {
+    const body = document.getElementById("traces-body");
+
+    try {
+
+        const data = await api("/traces?limit=100");
+        body.replaceChildren();
+
+        if (!data.traces.length) {
+            body.append(el("tr", {}, el("td", { colSpan: 8 }, "No investigations yet. Investigate an alert from the console.")));
+            return;
+        }
+
+        for (const row of data.traces) {
+            const totals = row.totals || {};
+            const verdict = row.ai_verdict
+                ? row.ai_verdict + (row.ai_confidence != null ? " (" + row.ai_confidence + "%)" : "")
+                : "-";
+
+            const tr = el("tr", { className: "trace-row" },
+                el("td", {}, fmtTime(row.created_at)),
+
+                el("td", {}, row.threat || "-"),
+                el("td", {}, row.status || "-"),
+                el("td", {}, verdict),
+                el("td", {}, row.trace_available ? totals.model_calls ?? 0 : "n/a"),
+                el("td", {}, row.trace_available ? totals.tool_calls ?? 0 : "n/a"),
+                el("td", {}, row.trace_available ? (totals.prompt_tokens ?? 0) + " / " + (totals.completion_tokens ?? 0) : "n/a"),
+                el("td", {}, row.trace_available ? fmtDuration(totals.duration_ms) : "n/a")
+            );
+
+            tr.onclick = () => loadTrace(row.case_id);
+            body.append(tr);
+        }
+    } catch (error) {
+        body.replaceChildren(el("tr", {}, el("td", { colSpan: 8 }, "Could not load traces.")));
+        showError(error);
+    }
+
+}
+
+async function loadTrace(caseId) {
+    const box = document.getElementById("trace-detail");
+    box.replaceChildren(el("p", { className: "report-empty" }, "Loading trace..."));
+
+    try {
+        const data = await api("/cases/" + encodeURIComponent(caseId));
+        const c = data.case;
+        const trace = c.agent_trace || {};
+        const steps = trace.steps || [];
+        const assessment = c.ai_assessment || {};
+
+        const panel = el("div", { className: "case-detail-panel" });
+
+        panel.append(
+
+            el("h2", {}, "Trace for " + (c.alert && c.alert.threat ? c.alert.threat : "case")),
+            el("p", { style: "color:var(--muted);font-size:11px;margin:6px 0 16px;" }, c.case_id),
+            el("p", { style: "font-size:13px;" },
+                "Status: " + c.status
+                + " | AI verdict: " + (assessment.verdict || "-")
+                + (assessment.confidence != null ? " (" + assessment.confidence + "%)" : "")
+                + " | Model: " + (c.model || "-")
+            )
+        );
+
+        if (c.error) {
+            panel.append(el("p", { className: "ops-error" }, "Error: " + c.error));
+        }
+
+        if (!steps.length) {
+            panel.append(el("p", { className: "report-empty" }, "This case was created before traces were recorded."));
+
+        }
+
+        for (const step of steps) {
+            const failed = step.error || step.success === false;
+            const card = el("div", { className: "step" + (failed ? " error" : "") });
+
+            if (step.type === "model") {
+                card.append(
+                    el("h4", {}, "Step " + step.step + ": model call"),
+                    el("div", { className: "meta" },
+                        fmtTime(step.started_at) + " | " + fmtDuration(step.duration_ms)
+                        + " | tokens in/out: " + (step.prompt_tokens ?? 0) + " / " + (step.completion_tokens ?? 0))
+                );
+
+                for (const message of step.prompt_messages || []) {
+                    card.append(el("div", { className: "meta" }, "Prompt (" + message.role + ")"), el("pre", {}, message.content));
+
+                }
+
+                if (step.error) card.append(el("div", { className: "meta" }, "Error"), el("pre", {}, step.error));
+                if (step.response) card.append(el("div", { className: "meta" }, "Response"), el("pre", {}, step.response));
+            } else {
+                card.append(
+                    el("h4", {}, "Step " + step.step + ": " + step.tool_name + " (" + (step.origin === "auto" ? "automatic" : "requested by model") + ")"),
+                    el("div", { className: "meta" },
+                        fmtTime(step.started_at) + " | " + fmtDuration(step.duration_ms)
+                        + " | " + (step.success ? "success" : "failed")),
+                    el("div", { className: "meta" }, "Arguments"),
+                    el("pre", {}, JSON.stringify(step.arguments, null, 2)),
+                    el("div", { className: "meta" }, "Result"),
+                    el("pre", {}, step.result || "")
+                );
+            }
+
+
+            panel.append(card);
+        }
+
+        const citations = c.evidence_citations || [];
+
+        if (citations.length) {
+            panel.append(el("h3", { style: "margin-top:20px;color:var(--cyan);" }, "Evidence cited by the agent"));
+            for (const cite of citations) {
+                panel.append(el("pre", { style: "font-size:12px;color:#cbd5e1;" },
+                    cite.file + " line " + cite.line + " | event " + cite.event_id + " | " + cite.event_type + " | " + cite.timestamp));
+            }
+        }
+
+        box.replaceChildren(panel);
+        panel.scrollIntoView({ behavior: "smooth" });
+
+    } catch (error) {
+        box.replaceChildren();
+        showError(error);
+    }
+}
+
+// ---------- health ----------
+
+function badge(text, kind) { return el("span", { className: "badge " + kind }, text); }
+
+function card(title, rows) {
+    const node = el("div", { className: "health-card" }, el("h3", {}, title));
+    for (const [label, value] of rows) {
+        node.append(el("div", { className: "kv" }, el("span", {}, label), el("span", {}, value instanceof Node ? value : String(value ?? "-"))));
+    }
+    return node;
+
+}
+
+async function loadHealth() {
+    const grid = document.getElementById("health-grid");
+    const overall = document.getElementById("health-overall");
+
+    try {
+        const h = await api("/system/health");
+        const m = h.model, i = h.ingestion, s = h.storage, c = h.cases;
+
+        overall.replaceChildren(
+            badge(h.status === "ok" ? "ALL SYSTEMS OK" : "DEGRADED", h.status === "ok" ? "ok" : "bad"),
+            el("span", { style: "color:var(--muted);font-size:11px;margin-left:12px;" }, "Checked " + fmtTime(h.checked_at))
+        );
+
+        grid.replaceChildren(
+
+            card("Model (Ollama)", [
+                ["Reachable", badge(m.reachable ? "yes" : "no", m.reachable ? "ok" : "bad")],
+                ["Model", m.model],
+                ["Installed", badge(m.model_installed ? "yes" : "no", m.model_installed ? "ok" : "bad")],
+                ["Loaded in memory", m.model_loaded ? "yes" : "no (loads on first use)"],
+                ["Running on", m.running_on],
+                ["URL", m.ollama_url],
+                ["Error", m.error || "none"]
+            ]),
+            card("Ingestion and detection", [
+                ["Events file", i.file || "-"],
+                ["Found", badge(i.events_file_found ? "yes" : "no", i.events_file_found ? "ok" : "bad")],
+                ["Events ingested", i.events],
+                ["Lines skipped", i.skipped_lines],
+                ["First event", i.first_timestamp],
+                ["Last event", i.last_timestamp],
+
+                ["Alerts raised", i.alerts_raised],
+                ["By severity", JSON.stringify(i.alerts_by_severity || {})],
+                ["Detection time", i.detection_seconds != null ? i.detection_seconds + " s" : "-"],
+                ["Error", i.error || "none"]
+            ]),
+            card("Storage", [
+                ["Engine", s.storage_engine],
+                ["Available", badge(s.storage_available ? "yes" : "no", s.storage_available ? "ok" : "bad")],
+                ["File", s.storage_file],
+                ["Error", s.error || "none"]
+            ]),
+            card("Cases and analysts", [
+                ["Total cases", c.total],
+                ["By status", JSON.stringify(c.by_status)],
+                ["Active analysts", c.analysts],
+                ["Error", c.error || "none"]
+
+            ])
+        );
+    } catch (error) {
+        showError(error);
+    }
+}
+
+document.getElementById("health-refresh").onclick = loadHealth;
+loadTraces();
+</script>
+</body>
+</html>

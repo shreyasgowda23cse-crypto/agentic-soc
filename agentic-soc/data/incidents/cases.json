@@ -1,0 +1,2173 @@
+{
+    "87a112ac-8091-4204-a6c1-97428626ac6c": {
+        "case_id": "87a112ac-8091-4204-a6c1-97428626ac6c",
+        "created_at": "2026-12-19T06:46:09.783747+00:00",
+        "status": "partial",
+        "alert": {
+            "threat": "Privilege Escalation",
+            "timestamp": "2026-12-12T18:41:56.051202+00:00",
+            "username": "guest",
+            "source_ip": "192.168.1.10",
+            "severity": "CRITICAL"
+        },
+        "model": "gemma3:4b",
+        "investigation_summary": "Evidence-based investigation report.\n\nReported threat: Privilege Escalation.\nAlert severity: CRITICAL.\nUsername: guest.\nSource IP: 192.168.1.10.\n\nSuccessful tool executions: 3.\nEvidence references collected: 91.\nEvent records examined: 91.\n\nEvent ID: 336916\nEvent type: privilege_escalation\nUsername: guest\nSource IP: 192.168.1.10\nTimestamp: 2026-12-12T18:41:56.051202+00:00\nSuspicious flag: True\n\nEvent ID: 703570\nEvent type: login_success\nUsername: guest\nSource IP: 192.168.1.10\nTimestamp: 2026-12-13T07:28:48.807203+00:00\nSuspicious flag: False\n\nEvent ID: 508263\nEvent type: process_execution\nUsername: guest\nSource IP: 192.168.1.20\nTimestamp: 2026-12-13T10:01:56.807203+00:00\nSuspicious flag: False\n\nEvent ID: 552337\nEvent type: privilege_escalation\nUsername: guest\nSource IP: 192.168.1.20\nTimestamp: 2026-12-12T15:24:16.807203+00:00\nSuspicious flag: False\n\nEvent ID: 615352\nEvent type: powershell_execution\nUsername: guest\nSource IP: 185.199.108.1\nTimestamp: 2026-12-12T21:35:02.807203+00:00\nSuspicious flag: False\n\nEvent ID: 132206\nEvent type: process_execution\nUsername: guest\nSource IP: 192.168.1.20\nTimestamp: 2026-12-12T20:49:18.807203+00:00\nSuspicious flag: False\n\nEvent ID: 607217\nEvent type: network_connection\nUsername: guest\nSource IP: 192.168.1.10\nTimestamp: 2026-12-13T03:57:16.807203+00:00\nSuspicious flag: False\n\nEvent ID: 766470\nEvent type: process_execution\nUsername: guest\nSource IP: 10.0.0.15\nTimestamp: 2026-12-12T17:57:54.808205+00:00\nSuspicious flag: False\n\nEvent ID: 864614\nEvent type: ssh_login\nUsername: guest\nSource IP: 192.168.1.20\nTimestamp: 2026-12-13T12:32:32.808205+00:00\nSuspicious flag: False\n\nEvent ID: 127008\nEvent type: file_access\nUsername: guest\nSource IP: 192.168.1.20\nTimestamp: 2026-12-12T17:45:40.808205+00:00\nSuspicious flag: False\n\nAssessment limitation:\nThis report summarizes collected records. A suspicious flag or matching event alone does not establish malicious activity. Analyst verification is required before assigning a final security verdict.",
+        "reasoning_summary": "Investigation tools collected evidence, but the AI investigation loop encountered an error. The displayed report is based on collected records, not a completed AI assessment. Analyst verification is required.",
+        "tool_calls": [
+            {
+                "tool_name": "find_matching_alert_event",
+                "arguments": {
+                    "username": "guest",
+                    "source_ip": "192.168.1.10",
+                    "event_type": "privilege_escalation",
+                    "timestamp": "2026-12-12T18:41:56.051202+00:00"
+                },
+                "success": true,
+                "timestamp": "2026-12-19T06:46:09.785845+00:00",
+                "started_at": "2026-12-19T06:46:09.785845+00:00",
+                "completed_at": "2026-12-19T06:46:10.180919+00:00",
+                "duration_ms": 395.05
+            },
+            {
+                "tool_name": "search_user_events",
+                "arguments": {
+                    "username": "guest",
+                    "limit": 50
+                },
+                "success": true,
+                "timestamp": "2026-12-19T06:46:10.181164+00:00",
+                "started_at": "2026-12-19T06:46:10.181164+00:00",
+                "completed_at": "2026-12-19T06:46:10.339537+00:00",
+                "duration_ms": 158.37
+            },
+            {
+                "tool_name": "search_ip_events",
+                "arguments": {
+                    "source_ip": "192.168.1.10",
+                    "limit": 50
+                },
+                "success": true,
+                "timestamp": "2026-12-19T06:46:10.339693+00:00",
+                "started_at": "2026-12-19T06:46:10.339693+00:00",
+                "completed_at": "2026-12-19T06:46:10.558460+00:00",
+                "duration_ms": 218.76
+            }
+        ],
+        "tool_results": [
+            {
+                "tool_name": "find_matching_alert_event",
+                "result": {
+                    "success": true,
+                    "match_found": true,
+                    "event": {
+                        "timestamp": "2026-12-12T18:41:56.051202+00:00",
+                        "event_id": 336916,
+                        "source": "Windows",
+                        "event_type": "privilege_escalation",
+                        "username": "guest",
+                        "source_ip": "192.168.1.10",
+                        "suspicious": true
+                    },
+                    "evidence": {
+                        "file": "data/synthetic/events.jsonl",
+                        "line": 19791,
+                        "event_id": 336916
+                    },
+                    "total_matches": 1
+                },
+                "timestamp": "2026-12-19T06:46:09.785845+00:00",
+                "started_at": "2026-12-19T06:46:09.785845+00:00",
+                "completed_at": "2026-12-19T06:46:10.180919+00:00",
+                "duration_ms": 395.05
+            },
+            {
+                "tool_name": "search_user_events",
+                "result": {
+                    "success": true,
+                    "username": "guest",
+                    "total_matches": 3392,
+                    "returned": 50,
+                    "events": [
+                        {
+                            "event": {
+                                "timestamp": "2026-12-13T07:28:48.807203+00:00",
+                                "event_id": 703570,
+                                "source": "Linux",
+                                "event_type": "login_success",
+                                "username": "guest",
+                                "source_ip": "192.168.1.10",
+                                "suspicious": false
+                            },
+                            "evidence": {
+                                "file": "data/synthetic/events.jsonl",
+                                "line": 5,
+                                "event_id": 703570
+                            }
+                        },
+                        {
+                            "event": {
+                                "timestamp": "2026-12-13T10:01:56.807203+00:00",
+                                "event_id": 508263,
+                                "source": "Windows",
+                                "event_type": "process_execution",
+                                "username": "guest",
+                                "source_ip": "192.168.1.20",
+                                "suspicious": false
+                            },
+                            "evidence": {
+                                "file": "data/synthetic/events.jsonl",
+                                "line": 8,
+                                "event_id": 508263
+                            }
+                        },
+                        {
+                            "event": {
+                                "timestamp": "2026-12-12T15:24:16.807203+00:00",
+                                "event_id": 552337,
+                                "source": "Linux",
+                                "event_type": "privilege_escalation",
+                                "username": "guest",
+                                "source_ip": "192.168.1.20",
+                                "suspicious": false
+                            },
+                            "evidence": {
+                                "file": "data/synthetic/events.jsonl",
+                                "line": 9,
+                                "event_id": 552337
+                            }
+                        },
+                        {
+                            "event": {
+                                "timestamp": "2026-12-12T21:35:02.807203+00:00",
+                                "event_id": 615352,
+                                "source": "Windows",
+                                "event_type": "powershell_execution",
+                                "username": "guest",
+                                "source_ip": "185.199.108.1",
+                                "suspicious": false
+                            },
+                            "evidence": {
+                                "file": "data/synthetic/events.jsonl",
+                                "line": 12,
+                                "event_id": 615352
+                            }
+                        },
+                        {
+                            "event": {
+                                "timestamp": "2026-12-12T20:49:18.807203+00:00",
+                                "event_id": 132206,
+                                "source": "Linux",
+                                "event_type": "process_execution",
+                                "username": "guest",
+                                "source_ip": "192.168.1.20",
+                                "suspicious": false
+                            },
+                            "evidence": {
+                                "file": "data/synthetic/events.jsonl",
+                                "line": 28,
+                                "event_id": 132206
+                            }
+                        },
+                        {
+                            "event": {
+                                "timestamp": "2026-12-13T03:57:16.807203+00:00",
+                                "event_id": 607217,
+                                "source": "Windows",
+                                "event_type": "network_connection",
+                                "username": "guest",
+                                "source_ip": "192.168.1.10",
+                                "suspicious": false
+                            },
+                            "evidence": {
+                                "file": "data/synthetic/events.jsonl",
+                                "line": 31,
+                                "event_id": 607217
+                            }
+                        },
+                        {
+                            "event": {
+                                "timestamp": "2026-12-12T17:57:54.808205+00:00",
+                                "event_id": 766470,
+                                "source": "Linux",
+                                "event_type": "process_execution",
+                                "username": "guest",
+                                "source_ip": "10.0.0.15",
+                                "suspicious": false
+                            },
+                            "evidence": {
+                                "file": "data/synthetic/events.jsonl",
+                                "line": 42,
+                                "event_id": 766470
+                            }
+                        },
+                        {
+                            "event": {
+                                "timestamp": "2026-12-13T12:32:32.808205+00:00",
+                                "event_id": 864614,
+                                "source": "Windows",
+                                "event_type": "ssh_login",
+                                "username": "guest",
+                                "source_ip": "192.168.1.20",
+                                "suspicious": false
+                            },
+                            "evidence": {
+                                "file": "data/synthetic/events.jsonl",
+                                "line": 46,
+                                "event_id": 864614
+                            }
+                        },
+                        {
+                            "event": {
+                                "timestamp": "2026-12-12T17:45:40.808205+00:00",
+                                "event_id": 127008,
+                                "source": "Linux",
+                                "event_type": "file_access",
+                                "username": "guest",
+                                "source_ip": "192.168.1.20",
+                                "suspicious": false
+                            },
+                            "evidence": {
+                                "file": "data/synthetic/events.jsonl",
+                                "line": 63,
+                                "event_id": 127008
+                            }
+                        },
+                        {
+                            "event": {
+                                "timestamp": "2026-12-13T08:15:15.808205+00:00",
+                                "event_id": 756744,
+                                "source": "Windows",
+                                "event_type": "powershell_execution",
+                                "username": "guest",
+                                "source_ip": "192.168.1.10",
+                                "suspicious": false
+                            },
+                            "evidence": {
+                                "file": "data/synthetic/events.jsonl",
+                                "line": 64,
+                                "event_id": 756744
+                            }
+                        },
+                        {
+                            "event": {
+                                "timestamp": "2026-12-13T08:46:39.808205+00:00",
+                                "event_id": 902758,
+                                "source": "Linux",
+                                "event_type": "process_execution",
+                                "username": "guest",
+                                "source_ip": "192.168.1.10",
+                                "suspicious": false
+                            },
+                            "evidence": {
+                                "file": "data/synthetic/events.jsonl",
+                                "line": 75,
+                                "event_id": 902758
+                            }
+                        },
+                        {
+                            "event": {
+                                "timestamp": "2026-12-12T18:50:30.808205+00:00",
+                                "event_id": 514775,
+                                "source": "Windows",
+                                "event_type": "powershell_execution",
+                                "username": "guest",
+                                "source_ip": "192.168.1.30",
+                                "suspicious": false
+                            },
+                            "evidence": {
+                                "file": "data/synthetic/events.jsonl",
+                                "line": 76,
+                                "event_id": 514775
+                            }
+                        },
+                        {
+                            "event": {
+                                "timestamp": "2026-12-13T00:12:56.808205+00:00",
+                                "event_id": 667530,
+                                "source": "Windows",
+                                "event_type": "process_execution",
+                                "username": "guest",
+                                "source_ip": "185.199.108.1",
+                                "suspicious": false
+                            },
+                            "evidence": {
+                                "file": "data/synthetic/events.jsonl",
+                                "line": 79,
+                                "event_id": 667530
+                            }
+                        },
+                        {
+                            "event": {
+                                "timestamp": "2026-12-12T19:41:44.808205+00:00",
+                                "event_id": 866351,
+                                "source": "Linux",
+                                "event_type": "file_access",
+                                "username": "guest",
+                                "source_ip": "192.168.1.20",
+                                "suspicious": false
+                            },
+                            "evidence": {
+                                "file": "data/synthetic/events.jsonl",
+                                "line": 83,
+                                "event_id": 866351
+                            }
+                        },
+                        {
+                            "event": {
+                                "timestamp": "2026-12-13T12:28:29.808205+00:00",
+                                "event_id": 954426,
+                                "source": "Windows",
+                                "event_type": "login_failed",
+                                "username": "guest",
+                                "source_ip": "192.168.1.30",
+                                "suspicious": false
+                            },
+                            "evidence": {
+                                "file": "data/synthetic/events.jsonl",
+                                "line": 86,
+                                "event_id": 954426
+                            }
+                        },
+                        {
+                            "event": {
+                                "timestamp": "2026-12-13T12:47:07.808205+00:00",
+                                "event_id": 728234,
+                                "source": "Linux",
+                                "event_type": "ssh_login",
+                                "username": "guest",
+                                "source_ip": "192.168.1.30",
+                                "suspicious": false
+                            },
+                            "evidence": {
+                                "file": "data/synthetic/events.jsonl",
+                                "line": 94,
+                                "event_id": 728234
+                            }
+                        },
+                        {
+                            "event": {
+                                "timestamp": "2026-12-12T14:25:14.808205+00:00",
+                                "event_id": 911144,
+                                "source": "Linux",
+                                "event_type": "file_access",
+                                "username": "guest",
+                                "source_ip": "192.168.1.20",
+                                "suspicious": false
+                            },
+                            "evidence": {
+                                "file": "data/synthetic/events.jsonl",
+                                "line": 96,
+                                "event_id": 911144
+                            }
+                        },
+                        {
+                            "event": {
+                                "timestamp": "2026-12-13T09:49:40.808205+00:00",
+                                "event_id": 346041,
+                                "source": "Linux",
+                                "event_type": "powershell_execution",
+                                "username": "guest",
+                                "source_ip": "192.168.1.20",
+                                "suspicious": true
+                            },
+                            "evidence": {
+                                "file": "data/synthetic/events.jsonl",
+                                "line": 98,
+                                "event_id": 346041
+                            }
+                        },
+                        {
+                            "event": {
+                                "timestamp": "2026-12-12T20:48:52.808205+00:00",
+                                "event_id": 623210,
+                                "source": "Windows",
+                                "event_type": "privilege_escalation",
+                                "username": "guest",
+                                "source_ip": "192.168.1.10",
+                                "suspicious": false
+                            },
+                            "evidence": {
+                                "file": "data/synthetic/events.jsonl",
+                                "line": 99,
+                                "event_id": 623210
+                            }
+                        },
+                        {
+                            "event": {
+                                "timestamp": "2026-12-13T01:14:13.808205+00:00",
+                                "event_id": 649583,
+                                "source": "Windows",
+                                "event_type": "file_access",
+                                "username": "guest",
+                                "source_ip": "192.168.1.30",
+                                "suspicious": false
+                            },
+                            "evidence": {
+                                "file": "data/synthetic/events.jsonl",
+                                "line": 103,
+                                "event_id": 649583
+                            }
+                        },
+                        {
+                            "event": {
+                                "timestamp": "2026-12-12T19:30:24.808205+00:00",
+                                "event_id": 423796,
+                                "source": "Windows",
+                                "event_type": "powershell_execution",
+                                "username": "guest",
+                                "source_ip": "192.168.1.30",
+                                "suspicious": false
+                            },
+                            "evidence": {
+                                "file": "data/synthetic/events.jsonl",
+                                "line": 111,
+                                "event_id": 423796
+                            }
+                        },
+                        {
+                            "event": {
+                                "timestamp": "2026-12-12T18:05:39.808205+00:00",
+                                "event_id": 472340,
+                                "source": "Linux",
+                                "event_type": "ssh_login",
+                                "username": "guest",
+                                "source_ip": "185.199.108.1",
+                                "suspicious": false
+                            },
+                            "evidence": {
+                                "file": "data/synthetic/events.jsonl",
+                                "line": 112,
+                                "event_id": 472340
+                            }
+                        },
+                        {
+                            "event": {
+                                "timestamp": "2026-12-13T10:59:17.808205+00:00",
+                                "event_id": 598730,
+                                "source": "Windows",
+                                "event_type": "network_connection",
+                                "username": "guest",
+                                "source_ip": "185.199.108.1",
+                                "suspicious": false
+                            },
+                            "evidence": {
+                                "file": "data/synthetic/events.jsonl",
+                                "line": 116,
+                                "event_id": 598730
+                            }
+                        },
+                        {
+                            "event": {
+                                "timestamp": "2026-12-13T07:31:07.808205+00:00",
+                                "event_id": 713721,
+                                "source": "Linux",
+                                "event_type": "login_failed",
+                                "username": "guest",
+                                "source_ip": "10.0.0.15",
+                                "suspicious": false
+                            },
+                            "evidence": {
+                                "file": "data/synthetic/events.jsonl",
+                                "line": 119,
+                                "event_id": 713721
+                            }
+                        },
+                        {
+                            "event": {
+                                "timestamp": "2026-12-13T06:10:32.809207+00:00",
+                                "event_id": 101575,
+                                "source": "Linux",
+                                "event_type": "powershell_execution",
+                                "username": "guest",
+                                "source_ip": "192.168.1.20",
+                                "suspicious": false
+                            },
+                            "evidence": {
+                                "file": "data/synthetic/events.jsonl",
+                                "line": 156,
+                                "event_id": 101575
+                            }
+                        },
+                        {
+                            "event": {
+                                "timestamp": "2026-12-12T19:53:33.809207+00:00",
+                                "event_id": 597092,
+                                "source": "Linux",
+                                "event_type": "privilege_escalation",
+                                "username": "guest",
+                                "source_ip": "10.0.0.15",
+                                "suspicious": false
+                            },
+                            "evidence": {
+                                "file": "data/synthetic/events.jsonl",
+                                "line": 159,
+                                "event_id": 597092
+                            }
+                        },
+                        {
+                            "event": {
+                                "timestamp": "2026-12-12T21:28:25.809207+00:00",
+                                "event_id": 852312,
+                                "source": "Windows",
+                                "event_type": "network_connection",
+                                "username": "guest",
+                                "source_ip": "10.0.0.15",
+                                "suspicious": false
+                            },
+                            "evidence": {
+                                "file": "data/synthetic/events.jsonl",
+                                "line": 165,
+                                "event_id": 852312
+                            }
+                        },
+                        {
+                            "event": {
+                                "timestamp": "2026-12-12T18:27:39.809207+00:00",
+                                "event_id": 442358,
+                                "source": "Linux",
+                                "event_type": "privilege_escalation",
+                                "username": "guest",
+                                "source_ip": "10.0.0.15",
+                                "suspicious": false
+                            },
+                            "evidence": {
+                                "file": "data/synthetic/events.jsonl",
+                                "line": 169,
+                                "event_id": 442358
+                            }
+                        },
+                        {
+                            "event": {
+                                "timestamp": "2026-12-12T23:19:31.809207+00:00",
+                                "event_id": 477147,
+                                "source": "Linux",
+                                "event_type": "ssh_login",
+                                "username": "guest",
+                                "source_ip": "192.168.1.30",
+                                "suspicious": false
+                            },
+                            "evidence": {
+                                "file": "data/synthetic/events.jsonl",
+                                "line": 176,
+                                "event_id": 477147
+                            }
+                        },
+                        {
+                            "event": {
+                                "timestamp": "2026-12-12T18:42:18.809207+00:00",
+                                "event_id": 482396,
+                                "source": "Windows",
+                                "event_type": "network_connection",
+                                "username": "guest",
+                                "source_ip": "185.199.108.1",
+                                "suspicious": false
+                            },
+                            "evidence": {
+                                "file": "data/synthetic/events.jsonl",
+                                "line": 177,
+                                "event_id": 482396
+                            }
+                        },
+                        {
+                            "event": {
+                                "timestamp": "2026-12-13T11:14:59.809207+00:00",
+                                "event_id": 446622,
+                                "source": "Windows",
+                                "event_type": "network_connection",
+                                "username": "guest",
+                                "source_ip": "192.168.1.10",
+                                "suspicious": false
+                            },
+                            "evidence": {
+                                "file": "data/synthetic/events.jsonl",
+                                "line": 182,
+                                "event_id": 446622
+                            }
+                        },
+                        {
+                            "event": {
+                                "timestamp": "2026-12-12T20:53:37.809207+00:00",
+                                "event_id": 517577,
+                                "source": "Windows",
+                                "event_type": "login_failed",
+                                "username": "guest",
+                                "source_ip": "185.199.108.1",
+                                "suspicious": false
+                            },
+                            "evidence": {
+                                "file": "data/synthetic/events.jsonl",
+                                "line": 194,
+                                "event_id": 517577
+                            }
+                        },
+                        {
+                            "event": {
+                                "timestamp": "2026-12-13T03:43:09.809207+00:00",
+                                "event_id": 763850,
+                                "source": "Windows",
+                                "event_type": "ssh_login",
+                                "username": "guest",
+                                "source_ip": "192.168.1.30",
+                                "suspicious": false
+                            },
+                            "evidence": {
+                                "file": "data/synthetic/events.jsonl",
+                                "line": 205,
+                                "event_id": 763850
+                            }
+                        },
+                        {
+                            "event": {
+                                "timestamp": "2026-12-12T14:24:36.810209+00:00",
+                                "event_id": 808225,
+                                "source": "Linux",
+                                "event_type": "network_connection",
+                                "username": "guest",
+                                "source_ip": "192.168.1.10",
+                                "suspicious": false
+                            },
+                            "evidence": {
+                                "file": "data/synthetic/events.jsonl",
+                                "line": 217,
+                                "event_id": 808225
+                            }
+                        },
+                        {
+                            "event": {
+                                "timestamp": "2026-12-13T09:34:58.810209+00:00",
+                                "event_id": 390052,
+                                "source": "Linux",
+                                "event_type": "powershell_execution",
+                                "username": "guest",
+                                "source_ip": "185.199.108.1",
+                                "suspicious": false
+                            },
+                            "evidence": {
+                                "file": "data/synthetic/events.jsonl",
+                                "line": 229,
+                                "event_id": 390052
+                            }
+                        },
+                        {
+                            "event": {
+                                "timestamp": "2026-12-12T23:46:55.810209+00:00",
+                                "event_id": 519825,
+                                "source": "Windows",
+                                "event_type": "login_success",
+                                "username": "guest",
+                                "source_ip": "10.0.0.15",
+                                "suspicious": false
+                            },
+                            "evidence": {
+                                "file": "data/synthetic/events.jsonl",
+                                "line": 230,
+                                "event_id": 519825
+                            }
+                        },
+                        {
+                            "event": {
+                                "timestamp": "2026-12-13T11:41:37.810209+00:00",
+                                "event_id": 518322,
+                                "source": "Linux",
+                                "event_type": "login_success",
+                                "username": "guest",
+                                "source_ip": "192.168.1.20",
+                                "suspicious": false
+                            },
+                            "evidence": {
+                                "file": "data/synthetic/events.jsonl",
+                                "line": 232,
+                                "event_id": 518322
+                            }
+                        },
+                        {
+                            "event": {
+                                "timestamp": "2026-12-13T13:53:02.810209+00:00",
+                                "event_id": 552923,
+                                "source": "Windows",
+                                "event_type": "ssh_login",
+                                "username": "guest",
+                                "source_ip": "192.168.1.10",
+                                "suspicious": false
+                            },
+                            "evidence": {
+                                "file": "data/synthetic/events.jsonl",
+                                "line": 238,
+                                "event_id": 552923
+                            }
+                        },
+                        {
+                            "event": {
+                                "timestamp": "2026-12-13T06:04:44.810209+00:00",
+                                "event_id": 424193,
+                                "source": "Linux",
+                                "event_type": "privilege_escalation",
+                                "username": "guest",
+                                "source_ip": "10.0.0.15",
+                                "suspicious": false
+                            },
+                            "evidence": {
+                                "file": "data/synthetic/events.jsonl",
+                                "line": 240,
+                                "event_id": 424193
+                            }
+                        },
+                        {
+                            "event": {
+                                "timestamp": "2026-12-13T08:46:54.810209+00:00",
+                                "event_id": 629610,
+                                "source": "Windows",
+                                "event_type": "ssh_login",
+                                "username": "guest",
+                                "source_ip": "192.168.1.10",
+                                "suspicious": false
+                            },
+                            "evidence": {
+                                "file": "data/synthetic/events.jsonl",
+                                "line": 247,
+                                "event_id": 629610
+                            }
+                        },
+                        {
+                            "event": {
+                                "timestamp": "2026-12-12T23:53:12.810209+00:00",
+                                "event_id": 731776,
+                                "source": "Linux",
+                                "event_type": "process_execution",
+                                "username": "guest",
+                                "source_ip": "185.199.108.1",
+                                "suspicious": false
+                            },
+                            "evidence": {
+                                "file": "data/synthetic/events.jsonl",
+                                "line": 248,
+                                "event_id": 731776
+                            }
+                        },
+                        {
+                            "event": {
+                                "timestamp": "2026-12-12T22:47:35.810209+00:00",
+                                "event_id": 315838,
+                                "source": "Windows",
+                                "event_type": "ssh_login",
+                                "username": "guest",
+                                "source_ip": "10.0.0.15",
+                                "suspicious": false
+                            },
+                            "evidence": {
+                                "file": "data/synthetic/events.jsonl",
+                                "line": 252,
+                                "event_id": 315838
+                            }
+                        },
+                        {
+                            "event": {
+                                "timestamp": "2026-12-13T04:45:49.810209+00:00",
+                                "event_id": 695180,
+                                "source": "Linux",
+                                "event_type": "network_connection",
+                                "username": "guest",
+                                "source_ip": "185.199.108.1",
+                                "suspicious": false
+                            },
+                            "evidence": {
+                                "file": "data/synthetic/events.jsonl",
+                                "line": 253,
+                                "event_id": 695180
+                            }
+                        },
+                        {
+                            "event": {
+                                "timestamp": "2026-12-13T08:29:06.810209+00:00",
+                                "event_id": 360085,
+                                "source": "Linux",
+                                "event_type": "ssh_login",
+                                "username": "guest",
+                                "source_ip": "192.168.1.10",
+                                "suspicious": false
+                            },
+                            "evidence": {
+                                "file": "data/synthetic/events.jsonl",
+                                "line": 256,
+                                "event_id": 360085
+                            }
+                        },
+                        {
+                            "event": {
+                                "timestamp": "2026-12-13T02:57:14.810209+00:00",
+                                "event_id": 266031,
+                                "source": "Windows",
+                                "event_type": "privilege_escalation",
+                                "username": "guest",
+                                "source_ip": "10.0.0.15",
+                                "suspicious": false
+                            },
+                            "evidence": {
+                                "file": "data/synthetic/events.jsonl",
+                                "line": 257,
+                                "event_id": 266031
+                            }
+                        },
+                        {
+                            "event": {
+                                "timestamp": "2026-12-12T16:00:32.810209+00:00",
+                                "event_id": 929780,
+                                "source": "Windows",
+                                "event_type": "login_success",
+                                "username": "guest",
+                                "source_ip": "185.199.108.1",
+                                "suspicious": false
+                            },
+                            "evidence": {
+                                "file": "data/synthetic/events.jsonl",
+                                "line": 258,
+                                "event_id": 929780
+                            }
+                        },
+                        {
+                            "event": {
+                                "timestamp": "2026-12-13T07:42:06.810209+00:00",
+                                "event_id": 417526,
+                                "source": "Windows",
+                                "event_type": "login_success",
+                                "username": "guest",
+                                "source_ip": "192.168.1.20",
+                                "suspicious": false
+                            },
+                            "evidence": {
+                                "file": "data/synthetic/events.jsonl",
+                                "line": 259,
+                                "event_id": 417526
+                            }
+                        },
+                        {
+                            "event": {
+                                "timestamp": "2026-12-12T19:28:47.810209+00:00",
+                                "event_id": 630369,
+                                "source": "Windows",
+                                "event_type": "login_success",
+                                "username": "guest",
+                                "source_ip": "10.0.0.15",
+                                "suspicious": false
+                            },
+                            "evidence": {
+                                "file": "data/synthetic/events.jsonl",
+                                "line": 261,
+                                "event_id": 630369
+                            }
+                        },
+                        {
+                            "event": {
+                                "timestamp": "2026-12-13T06:21:30.810209+00:00",
+                                "event_id": 499228,
+                                "source": "Windows",
+                                "event_type": "powershell_execution",
+                                "username": "guest",
+                                "source_ip": "192.168.1.30",
+                                "suspicious": false
+                            },
+                            "evidence": {
+                                "file": "data/synthetic/events.jsonl",
+                                "line": 264,
+                                "event_id": 499228
+                            }
+                        },
+                        {
+                            "event": {
+                                "timestamp": "2026-12-13T09:05:03.810209+00:00",
+                                "event_id": 884796,
+                                "source": "Windows",
+                                "event_type": "privilege_escalation",
+                                "username": "guest",
+                                "source_ip": "192.168.1.10",
+                                "suspicious": false
+                            },
+                            "evidence": {
+                                "file": "data/synthetic/events.jsonl",
+                                "line": 276,
+                                "event_id": 884796
+                            }
+                        }
+                    ]
+                },
+                "timestamp": "2026-12-19T06:46:10.181164+00:00",
+                "started_at": "2026-12-19T06:46:10.181164+00:00",
+                "completed_at": "2026-12-19T06:46:10.339537+00:00",
+                "duration_ms": 158.37
+            },
+            {
+                "tool_name": "search_ip_events",
+                "result": {
+                    "success": true,
+                    "source_ip": "192.168.1.10",
+                    "total_matches": 4049,
+                    "returned": 50,
+                    "events": [
+                        {
+                            "event": {
+                                "timestamp": "2026-12-12T18:29:57.807203+00:00",
+                                "event_id": 591442,
+                                "source": "Windows",
+                                "event_type": "file_access",
+                                "username": "admin",
+                                "source_ip": "192.168.1.10",
+                                "suspicious": false
+                            },
+                            "evidence": {
+                                "file": "data/synthetic/events.jsonl",
+                                "line": 2,
+                                "event_id": 591442
+                            }
+                        },
+                        {
+                            "event": {
+                                "timestamp": "2026-12-13T07:28:48.807203+00:00",
+                                "event_id": 703570,
+                                "source": "Linux",
+                                "event_type": "login_success",
+                                "username": "guest",
+                                "source_ip": "192.168.1.10",
+                                "suspicious": false
+                            },
+                            "evidence": {
+                                "file": "data/synthetic/events.jsonl",
+                                "line": 5,
+                                "event_id": 703570
+                            }
+                        },
+                        {
+                            "event": {
+                                "timestamp": "2026-12-12T16:45:29.807203+00:00",
+                                "event_id": 440790,
+                                "source": "Windows",
+                                "event_type": "file_access",
+                                "username": "bob",
+                                "source_ip": "192.168.1.10",
+                                "suspicious": false
+                            },
+                            "evidence": {
+                                "file": "data/synthetic/events.jsonl",
+                                "line": 13,
+                                "event_id": 440790
+                            }
+                        },
+                        {
+                            "event": {
+                                "timestamp": "2026-12-12T15:42:22.807203+00:00",
+                                "event_id": 136936,
+                                "source": "Windows",
+                                "event_type": "login_success",
+                                "username": "admin",
+                                "source_ip": "192.168.1.10",
+                                "suspicious": false
+                            },
+                            "evidence": {
+                                "file": "data/synthetic/events.jsonl",
+                                "line": 21,
+                                "event_id": 136936
+                            }
+                        },
+                        {
+                            "event": {
+                                "timestamp": "2026-12-13T10:21:05.807203+00:00",
+                                "event_id": 658822,
+                                "source": "Linux",
+                                "event_type": "file_access",
+                                "username": "bob",
+                                "source_ip": "192.168.1.10",
+                                "suspicious": false
+                            },
+                            "evidence": {
+                                "file": "data/synthetic/events.jsonl",
+                                "line": 25,
+                                "event_id": 658822
+                            }
+                        },
+                        {
+                            "event": {
+                                "timestamp": "2026-12-12T21:58:42.807203+00:00",
+                                "event_id": 718563,
+                                "source": "Linux",
+                                "event_type": "powershell_execution",
+                                "username": "alice",
+                                "source_ip": "192.168.1.10",
+                                "suspicious": false
+                            },
+                            "evidence": {
+                                "file": "data/synthetic/events.jsonl",
+                                "line": 26,
+                                "event_id": 718563
+                            }
+                        },
+                        {
+                            "event": {
+                                "timestamp": "2026-12-12T22:41:05.807203+00:00",
+                                "event_id": 704148,
+                                "source": "Windows",
+                                "event_type": "network_connection",
+                                "username": "alice",
+                                "source_ip": "192.168.1.10",
+                                "suspicious": false
+                            },
+                            "evidence": {
+                                "file": "data/synthetic/events.jsonl",
+                                "line": 27,
+                                "event_id": 704148
+                            }
+                        },
+                        {
+                            "event": {
+                                "timestamp": "2026-12-12T20:09:33.807203+00:00",
+                                "event_id": 532965,
+                                "source": "Linux",
+                                "event_type": "network_connection",
+                                "username": "admin",
+                                "source_ip": "192.168.1.10",
+                                "suspicious": false
+                            },
+                            "evidence": {
+                                "file": "data/synthetic/events.jsonl",
+                                "line": 30,
+                                "event_id": 532965
+                            }
+                        },
+                        {
+                            "event": {
+                                "timestamp": "2026-12-13T03:57:16.807203+00:00",
+                                "event_id": 607217,
+                                "source": "Windows",
+                                "event_type": "network_connection",
+                                "username": "guest",
+                                "source_ip": "192.168.1.10",
+                                "suspicious": false
+                            },
+                            "evidence": {
+                                "file": "data/synthetic/events.jsonl",
+                                "line": 31,
+                                "event_id": 607217
+                            }
+                        },
+                        {
+                            "event": {
+                                "timestamp": "2026-12-13T10:49:33.807203+00:00",
+                                "event_id": 684681,
+                                "source": "Windows",
+                                "event_type": "login_failed",
+                                "username": "system",
+                                "source_ip": "192.168.1.10",
+                                "suspicious": false
+                            },
+                            "evidence": {
+                                "file": "data/synthetic/events.jsonl",
+                                "line": 32,
+                                "event_id": 684681
+                            }
+                        },
+                        {
+                            "event": {
+                                "timestamp": "2026-12-12T18:45:00.807203+00:00",
+                                "event_id": 380842,
+                                "source": "Windows",
+                                "event_type": "login_success",
+                                "username": "admin",
+                                "source_ip": "192.168.1.10",
+                                "suspicious": false
+                            },
+                            "evidence": {
+                                "file": "data/synthetic/events.jsonl",
+                                "line": 33,
+                                "event_id": 380842
+                            }
+                        },
+                        {
+                            "event": {
+                                "timestamp": "2026-12-13T04:41:30.807203+00:00",
+                                "event_id": 688795,
+                                "source": "Windows",
+                                "event_type": "powershell_execution",
+                                "username": "alice",
+                                "source_ip": "192.168.1.10",
+                                "suspicious": false
+                            },
+                            "evidence": {
+                                "file": "data/synthetic/events.jsonl",
+                                "line": 38,
+                                "event_id": 688795
+                            }
+                        },
+                        {
+                            "event": {
+                                "timestamp": "2026-12-13T08:04:46.807203+00:00",
+                                "event_id": 230472,
+                                "source": "Windows",
+                                "event_type": "powershell_execution",
+                                "username": "admin",
+                                "source_ip": "192.168.1.10",
+                                "suspicious": false
+                            },
+                            "evidence": {
+                                "file": "data/synthetic/events.jsonl",
+                                "line": 39,
+                                "event_id": 230472
+                            }
+                        },
+                        {
+                            "event": {
+                                "timestamp": "2026-12-12T22:27:50.808205+00:00",
+                                "event_id": 307986,
+                                "source": "Windows",
+                                "event_type": "powershell_execution",
+                                "username": "alice",
+                                "source_ip": "192.168.1.10",
+                                "suspicious": false
+                            },
+                            "evidence": {
+                                "file": "data/synthetic/events.jsonl",
+                                "line": 47,
+                                "event_id": 307986
+                            }
+                        },
+                        {
+                            "event": {
+                                "timestamp": "2026-12-12T22:05:10.808205+00:00",
+                                "event_id": 342546,
+                                "source": "Linux",
+                                "event_type": "privilege_escalation",
+                                "username": "alice",
+                                "source_ip": "192.168.1.10",
+                                "suspicious": false
+                            },
+                            "evidence": {
+                                "file": "data/synthetic/events.jsonl",
+                                "line": 54,
+                                "event_id": 342546
+                            }
+                        },
+                        {
+                            "event": {
+                                "timestamp": "2026-12-13T06:54:45.808205+00:00",
+                                "event_id": 199875,
+                                "source": "Linux",
+                                "event_type": "process_execution",
+                                "username": "alice",
+                                "source_ip": "192.168.1.10",
+                                "suspicious": false
+                            },
+                            "evidence": {
+                                "file": "data/synthetic/events.jsonl",
+                                "line": 55,
+                                "event_id": 199875
+                            }
+                        },
+                        {
+                            "event": {
+                                "timestamp": "2026-12-13T08:15:15.808205+00:00",
+                                "event_id": 756744,
+                                "source": "Windows",
+                                "event_type": "powershell_execution",
+                                "username": "guest",
+                                "source_ip": "192.168.1.10",
+                                "suspicious": false
+                            },
+                            "evidence": {
+                                "file": "data/synthetic/events.jsonl",
+                                "line": 64,
+                                "event_id": 756744
+                            }
+                        },
+                        {
+                            "event": {
+                                "timestamp": "2026-12-13T08:01:07.808205+00:00",
+                                "event_id": 745551,
+                                "source": "Linux",
+                                "event_type": "login_success",
+                                "username": "alice",
+                                "source_ip": "192.168.1.10",
+                                "suspicious": false
+                            },
+                            "evidence": {
+                                "file": "data/synthetic/events.jsonl",
+                                "line": 66,
+                                "event_id": 745551
+                            }
+                        },
+                        {
+                            "event": {
+                                "timestamp": "2026-12-13T08:46:39.808205+00:00",
+                                "event_id": 902758,
+                                "source": "Linux",
+                                "event_type": "process_execution",
+                                "username": "guest",
+                                "source_ip": "192.168.1.10",
+                                "suspicious": false
+                            },
+                            "evidence": {
+                                "file": "data/synthetic/events.jsonl",
+                                "line": 75,
+                                "event_id": 902758
+                            }
+                        },
+                        {
+                            "event": {
+                                "timestamp": "2026-12-13T03:52:29.808205+00:00",
+                                "event_id": 141486,
+                                "source": "Linux",
+                                "event_type": "process_execution",
+                                "username": "system",
+                                "source_ip": "192.168.1.10",
+                                "suspicious": false
+                            },
+                            "evidence": {
+                                "file": "data/synthetic/events.jsonl",
+                                "line": 80,
+                                "event_id": 141486
+                            }
+                        },
+                        {
+                            "event": {
+                                "timestamp": "2026-12-13T06:01:40.808205+00:00",
+                                "event_id": 829906,
+                                "source": "Linux",
+                                "event_type": "ssh_login",
+                                "username": "admin",
+                                "source_ip": "192.168.1.10",
+                                "suspicious": false
+                            },
+                            "evidence": {
+                                "file": "data/synthetic/events.jsonl",
+                                "line": 82,
+                                "event_id": 829906
+                            }
+                        },
+                        {
+                            "event": {
+                                "timestamp": "2026-12-13T13:53:57.808205+00:00",
+                                "event_id": 974462,
+                                "source": "Linux",
+                                "event_type": "process_execution",
+                                "username": "admin",
+                                "source_ip": "192.168.1.10",
+                                "suspicious": false
+                            },
+                            "evidence": {
+                                "file": "data/synthetic/events.jsonl",
+                                "line": 95,
+                                "event_id": 974462
+                            }
+                        },
+                        {
+                            "event": {
+                                "timestamp": "2026-12-12T20:48:52.808205+00:00",
+                                "event_id": 623210,
+                                "source": "Windows",
+                                "event_type": "privilege_escalation",
+                                "username": "guest",
+                                "source_ip": "192.168.1.10",
+                                "suspicious": false
+                            },
+                            "evidence": {
+                                "file": "data/synthetic/events.jsonl",
+                                "line": 99,
+                                "event_id": 623210
+                            }
+                        },
+                        {
+                            "event": {
+                                "timestamp": "2026-12-13T01:56:37.808205+00:00",
+                                "event_id": 952824,
+                                "source": "Linux",
+                                "event_type": "process_execution",
+                                "username": "system",
+                                "source_ip": "192.168.1.10",
+                                "suspicious": false
+                            },
+                            "evidence": {
+                                "file": "data/synthetic/events.jsonl",
+                                "line": 108,
+                                "event_id": 952824
+                            }
+                        },
+                        {
+                            "event": {
+                                "timestamp": "2026-12-12T19:11:57.808205+00:00",
+                                "event_id": 129176,
+                                "source": "Windows",
+                                "event_type": "ssh_login",
+                                "username": "system",
+                                "source_ip": "192.168.1.10",
+                                "suspicious": false
+                            },
+                            "evidence": {
+                                "file": "data/synthetic/events.jsonl",
+                                "line": 117,
+                                "event_id": 129176
+                            }
+                        },
+                        {
+                            "event": {
+                                "timestamp": "2026-12-12T21:32:46.808205+00:00",
+                                "event_id": 596569,
+                                "source": "Linux",
+                                "event_type": "login_success",
+                                "username": "john",
+                                "source_ip": "192.168.1.10",
+                                "suspicious": false
+                            },
+                            "evidence": {
+                                "file": "data/synthetic/events.jsonl",
+                                "line": 122,
+                                "event_id": 596569
+                            }
+                        },
+                        {
+                            "event": {
+                                "timestamp": "2026-12-12T23:06:23.809207+00:00",
+                                "event_id": 430912,
+                                "source": "Linux",
+                                "event_type": "file_access",
+                                "username": "john",
+                                "source_ip": "192.168.1.10",
+                                "suspicious": false
+                            },
+                            "evidence": {
+                                "file": "data/synthetic/events.jsonl",
+                                "line": 135,
+                                "event_id": 430912
+                            }
+                        },
+                        {
+                            "event": {
+                                "timestamp": "2026-12-13T08:20:44.809207+00:00",
+                                "event_id": 209915,
+                                "source": "Windows",
+                                "event_type": "login_success",
+                                "username": "alice",
+                                "source_ip": "192.168.1.10",
+                                "suspicious": false
+                            },
+                            "evidence": {
+                                "file": "data/synthetic/events.jsonl",
+                                "line": 142,
+                                "event_id": 209915
+                            }
+                        },
+                        {
+                            "event": {
+                                "timestamp": "2026-12-12T14:18:46.809207+00:00",
+                                "event_id": 403812,
+                                "source": "Windows",
+                                "event_type": "privilege_escalation",
+                                "username": "bob",
+                                "source_ip": "192.168.1.10",
+                                "suspicious": false
+                            },
+                            "evidence": {
+                                "file": "data/synthetic/events.jsonl",
+                                "line": 143,
+                                "event_id": 403812
+                            }
+                        },
+                        {
+                            "event": {
+                                "timestamp": "2026-12-12T14:04:15.809207+00:00",
+                                "event_id": 991884,
+                                "source": "Linux",
+                                "event_type": "login_success",
+                                "username": "alice",
+                                "source_ip": "192.168.1.10",
+                                "suspicious": false
+                            },
+                            "evidence": {
+                                "file": "data/synthetic/events.jsonl",
+                                "line": 161,
+                                "event_id": 991884
+                            }
+                        },
+                        {
+                            "event": {
+                                "timestamp": "2026-12-12T15:19:01.809207+00:00",
+                                "event_id": 588518,
+                                "source": "Windows",
+                                "event_type": "powershell_execution",
+                                "username": "bob",
+                                "source_ip": "192.168.1.10",
+                                "suspicious": false
+                            },
+                            "evidence": {
+                                "file": "data/synthetic/events.jsonl",
+                                "line": 163,
+                                "event_id": 588518
+                            }
+                        },
+                        {
+                            "event": {
+                                "timestamp": "2026-12-13T12:26:27.809207+00:00",
+                                "event_id": 379359,
+                                "source": "Linux",
+                                "event_type": "powershell_execution",
+                                "username": "bob",
+                                "source_ip": "192.168.1.10",
+                                "suspicious": false
+                            },
+                            "evidence": {
+                                "file": "data/synthetic/events.jsonl",
+                                "line": 164,
+                                "event_id": 379359
+                            }
+                        },
+                        {
+                            "event": {
+                                "timestamp": "2026-12-12T15:27:48.809207+00:00",
+                                "event_id": 961118,
+                                "source": "Linux",
+                                "event_type": "network_connection",
+                                "username": "system",
+                                "source_ip": "192.168.1.10",
+                                "suspicious": false
+                            },
+                            "evidence": {
+                                "file": "data/synthetic/events.jsonl",
+                                "line": 170,
+                                "event_id": 961118
+                            }
+                        },
+                        {
+                            "event": {
+                                "timestamp": "2026-12-12T17:44:11.809207+00:00",
+                                "event_id": 652924,
+                                "source": "Windows",
+                                "event_type": "network_connection",
+                                "username": "alice",
+                                "source_ip": "192.168.1.10",
+                                "suspicious": false
+                            },
+                            "evidence": {
+                                "file": "data/synthetic/events.jsonl",
+                                "line": 172,
+                                "event_id": 652924
+                            }
+                        },
+                        {
+                            "event": {
+                                "timestamp": "2026-12-12T21:48:44.809207+00:00",
+                                "event_id": 562760,
+                                "source": "Linux",
+                                "event_type": "login_failed",
+                                "username": "john",
+                                "source_ip": "192.168.1.10",
+                                "suspicious": true
+                            },
+                            "evidence": {
+                                "file": "data/synthetic/events.jsonl",
+                                "line": 180,
+                                "event_id": 562760
+                            }
+                        },
+                        {
+                            "event": {
+                                "timestamp": "2026-12-13T11:05:20.809207+00:00",
+                                "event_id": 481456,
+                                "source": "Linux",
+                                "event_type": "file_access",
+                                "username": "system",
+                                "source_ip": "192.168.1.10",
+                                "suspicious": false
+                            },
+                            "evidence": {
+                                "file": "data/synthetic/events.jsonl",
+                                "line": 181,
+                                "event_id": 481456
+                            }
+                        },
+                        {
+                            "event": {
+                                "timestamp": "2026-12-13T11:14:59.809207+00:00",
+                                "event_id": 446622,
+                                "source": "Windows",
+                                "event_type": "network_connection",
+                                "username": "guest",
+                                "source_ip": "192.168.1.10",
+                                "suspicious": false
+                            },
+                            "evidence": {
+                                "file": "data/synthetic/events.jsonl",
+                                "line": 182,
+                                "event_id": 446622
+                            }
+                        },
+                        {
+                            "event": {
+                                "timestamp": "2026-12-13T02:29:50.809207+00:00",
+                                "event_id": 477803,
+                                "source": "Windows",
+                                "event_type": "login_success",
+                                "username": "bob",
+                                "source_ip": "192.168.1.10",
+                                "suspicious": false
+                            },
+                            "evidence": {
+                                "file": "data/synthetic/events.jsonl",
+                                "line": 183,
+                                "event_id": 477803
+                            }
+                        },
+                        {
+                            "event": {
+                                "timestamp": "2026-12-12T16:28:20.809207+00:00",
+                                "event_id": 494051,
+                                "source": "Linux",
+                                "event_type": "file_access",
+                                "username": "alice",
+                                "source_ip": "192.168.1.10",
+                                "suspicious": false
+                            },
+                            "evidence": {
+                                "file": "data/synthetic/events.jsonl",
+                                "line": 186,
+                                "event_id": 494051
+                            }
+                        },
+                        {
+                            "event": {
+                                "timestamp": "2026-12-12T14:35:44.809207+00:00",
+                                "event_id": 335822,
+                                "source": "Linux",
+                                "event_type": "powershell_execution",
+                                "username": "admin",
+                                "source_ip": "192.168.1.10",
+                                "suspicious": false
+                            },
+                            "evidence": {
+                                "file": "data/synthetic/events.jsonl",
+                                "line": 201,
+                                "event_id": 335822
+                            }
+                        },
+                        {
+                            "event": {
+                                "timestamp": "2026-12-12T20:10:25.809207+00:00",
+                                "event_id": 138391,
+                                "source": "Windows",
+                                "event_type": "privilege_escalation",
+                                "username": "bob",
+                                "source_ip": "192.168.1.10",
+                                "suspicious": true
+                            },
+                            "evidence": {
+                                "file": "data/synthetic/events.jsonl",
+                                "line": 203,
+                                "event_id": 138391
+                            }
+                        },
+                        {
+                            "event": {
+                                "timestamp": "2026-12-12T17:44:51.809207+00:00",
+                                "event_id": 467098,
+                                "source": "Windows",
+                                "event_type": "privilege_escalation",
+                                "username": "bob",
+                                "source_ip": "192.168.1.10",
+                                "suspicious": false
+                            },
+                            "evidence": {
+                                "file": "data/synthetic/events.jsonl",
+                                "line": 212,
+                                "event_id": 467098
+                            }
+                        },
+                        {
+                            "event": {
+                                "timestamp": "2026-12-12T14:24:36.810209+00:00",
+                                "event_id": 808225,
+                                "source": "Linux",
+                                "event_type": "network_connection",
+                                "username": "guest",
+                                "source_ip": "192.168.1.10",
+                                "suspicious": false
+                            },
+                            "evidence": {
+                                "file": "data/synthetic/events.jsonl",
+                                "line": 217,
+                                "event_id": 808225
+                            }
+                        },
+                        {
+                            "event": {
+                                "timestamp": "2026-12-13T07:17:08.810209+00:00",
+                                "event_id": 200819,
+                                "source": "Windows",
+                                "event_type": "powershell_execution",
+                                "username": "john",
+                                "source_ip": "192.168.1.10",
+                                "suspicious": false
+                            },
+                            "evidence": {
+                                "file": "data/synthetic/events.jsonl",
+                                "line": 218,
+                                "event_id": 200819
+                            }
+                        },
+                        {
+                            "event": {
+                                "timestamp": "2026-12-13T08:52:43.810209+00:00",
+                                "event_id": 541179,
+                                "source": "Linux",
+                                "event_type": "file_access",
+                                "username": "bob",
+                                "source_ip": "192.168.1.10",
+                                "suspicious": false
+                            },
+                            "evidence": {
+                                "file": "data/synthetic/events.jsonl",
+                                "line": 227,
+                                "event_id": 541179
+                            }
+                        },
+                        {
+                            "event": {
+                                "timestamp": "2026-12-13T13:53:02.810209+00:00",
+                                "event_id": 552923,
+                                "source": "Windows",
+                                "event_type": "ssh_login",
+                                "username": "guest",
+                                "source_ip": "192.168.1.10",
+                                "suspicious": false
+                            },
+                            "evidence": {
+                                "file": "data/synthetic/events.jsonl",
+                                "line": 238,
+                                "event_id": 552923
+                            }
+                        },
+                        {
+                            "event": {
+                                "timestamp": "2026-12-13T07:08:06.810209+00:00",
+                                "event_id": 652663,
+                                "source": "Windows",
+                                "event_type": "file_access",
+                                "username": "alice",
+                                "source_ip": "192.168.1.10",
+                                "suspicious": false
+                            },
+                            "evidence": {
+                                "file": "data/synthetic/events.jsonl",
+                                "line": 239,
+                                "event_id": 652663
+                            }
+                        },
+                        {
+                            "event": {
+                                "timestamp": "2026-12-13T08:46:54.810209+00:00",
+                                "event_id": 629610,
+                                "source": "Windows",
+                                "event_type": "ssh_login",
+                                "username": "guest",
+                                "source_ip": "192.168.1.10",
+                                "suspicious": false
+                            },
+                            "evidence": {
+                                "file": "data/synthetic/events.jsonl",
+                                "line": 247,
+                                "event_id": 629610
+                            }
+                        },
+                        {
+                            "event": {
+                                "timestamp": "2026-12-13T08:29:06.810209+00:00",
+                                "event_id": 360085,
+                                "source": "Linux",
+                                "event_type": "ssh_login",
+                                "username": "guest",
+                                "source_ip": "192.168.1.10",
+                                "suspicious": false
+                            },
+                            "evidence": {
+                                "file": "data/synthetic/events.jsonl",
+                                "line": 256,
+                                "event_id": 360085
+                            }
+                        },
+                        {
+                            "event": {
+                                "timestamp": "2026-12-13T08:56:07.810209+00:00",
+                                "event_id": 867047,
+                                "source": "Linux",
+                                "event_type": "login_failed",
+                                "username": "john",
+                                "source_ip": "192.168.1.10",
+                                "suspicious": false
+                            },
+                            "evidence": {
+                                "file": "data/synthetic/events.jsonl",
+                                "line": 267,
+                                "event_id": 867047
+                            }
+                        }
+                    ]
+                },
+                "timestamp": "2026-12-19T06:46:10.339693+00:00",
+                "started_at": "2026-12-19T06:46:10.339693+00:00",
+                "completed_at": "2026-12-19T06:46:10.558460+00:00",
+                "duration_ms": 218.76
+            }
+        ],
+        "evidence_refs": [
+            {
+                "file": "data/synthetic/events.jsonl",
+                "line": 19791,
+                "event_id": 336916
+            },
+            {
+                "file": "data/synthetic/events.jsonl",
+                "line": 5,
+                "event_id": 703570
+            },
+            {
+                "file": "data/synthetic/events.jsonl",
+                "line": 8,
+                "event_id": 508263
+            },
+            {
+                "file": "data/synthetic/events.jsonl",
+                "line": 9,
+                "event_id": 552337
+            },
+            {
+                "file": "data/synthetic/events.jsonl",
+                "line": 12,
+                "event_id": 615352
+            },
+            {
+                "file": "data/synthetic/events.jsonl",
+                "line": 28,
+                "event_id": 132206
+            },
+            {
+                "file": "data/synthetic/events.jsonl",
+                "line": 31,
+                "event_id": 607217
+            },
+            {
+                "file": "data/synthetic/events.jsonl",
+                "line": 42,
+                "event_id": 766470
+            },
+            {
+                "file": "data/synthetic/events.jsonl",
+                "line": 46,
+                "event_id": 864614
+            },
+            {
+                "file": "data/synthetic/events.jsonl",
+                "line": 63,
+                "event_id": 127008
+            },
+            {
+                "file": "data/synthetic/events.jsonl",
+                "line": 64,
+                "event_id": 756744
+            },
+            {
+                "file": "data/synthetic/events.jsonl",
+                "line": 75,
+                "event_id": 902758
+            },
+            {
+                "file": "data/synthetic/events.jsonl",
+                "line": 76,
+                "event_id": 514775
+            },
+            {
+                "file": "data/synthetic/events.jsonl",
+                "line": 79,
+                "event_id": 667530
+            },
+            {
+                "file": "data/synthetic/events.jsonl",
+                "line": 83,
+                "event_id": 866351
+            },
+            {
+                "file": "data/synthetic/events.jsonl",
+                "line": 86,
+                "event_id": 954426
+            },
+            {
+                "file": "data/synthetic/events.jsonl",
+                "line": 94,
+                "event_id": 728234
+            },
+            {
+                "file": "data/synthetic/events.jsonl",
+                "line": 96,
+                "event_id": 911144
+            },
+            {
+                "file": "data/synthetic/events.jsonl",
+                "line": 98,
+                "event_id": 346041
+            },
+            {
+                "file": "data/synthetic/events.jsonl",
+                "line": 99,
+                "event_id": 623210
+            },
+            {
+                "file": "data/synthetic/events.jsonl",
+                "line": 103,
+                "event_id": 649583
+            },
+            {
+                "file": "data/synthetic/events.jsonl",
+                "line": 111,
+                "event_id": 423796
+            },
+            {
+                "file": "data/synthetic/events.jsonl",
+                "line": 112,
+                "event_id": 472340
+            },
+            {
+                "file": "data/synthetic/events.jsonl",
+                "line": 116,
+                "event_id": 598730
+            },
+            {
+                "file": "data/synthetic/events.jsonl",
+                "line": 119,
+                "event_id": 713721
+            },
+            {
+                "file": "data/synthetic/events.jsonl",
+                "line": 156,
+                "event_id": 101575
+            },
+            {
+                "file": "data/synthetic/events.jsonl",
+                "line": 159,
+                "event_id": 597092
+            },
+            {
+                "file": "data/synthetic/events.jsonl",
+                "line": 165,
+                "event_id": 852312
+            },
+            {
+                "file": "data/synthetic/events.jsonl",
+                "line": 169,
+                "event_id": 442358
+            },
+            {
+                "file": "data/synthetic/events.jsonl",
+                "line": 176,
+                "event_id": 477147
+            },
+            {
+                "file": "data/synthetic/events.jsonl",
+                "line": 177,
+                "event_id": 482396
+            },
+            {
+                "file": "data/synthetic/events.jsonl",
+                "line": 182,
+                "event_id": 446622
+            },
+            {
+                "file": "data/synthetic/events.jsonl",
+                "line": 194,
+                "event_id": 517577
+            },
+            {
+                "file": "data/synthetic/events.jsonl",
+                "line": 205,
+                "event_id": 763850
+            },
+            {
+                "file": "data/synthetic/events.jsonl",
+                "line": 217,
+                "event_id": 808225
+            },
+            {
+                "file": "data/synthetic/events.jsonl",
+                "line": 229,
+                "event_id": 390052
+            },
+            {
+                "file": "data/synthetic/events.jsonl",
+                "line": 230,
+                "event_id": 519825
+            },
+            {
+                "file": "data/synthetic/events.jsonl",
+                "line": 232,
+                "event_id": 518322
+            },
+            {
+                "file": "data/synthetic/events.jsonl",
+                "line": 238,
+                "event_id": 552923
+            },
+            {
+                "file": "data/synthetic/events.jsonl",
+                "line": 240,
+                "event_id": 424193
+            },
+            {
+                "file": "data/synthetic/events.jsonl",
+                "line": 247,
+                "event_id": 629610
+            },
+            {
+                "file": "data/synthetic/events.jsonl",
+                "line": 248,
+                "event_id": 731776
+            },
+            {
+                "file": "data/synthetic/events.jsonl",
+                "line": 252,
+                "event_id": 315838
+            },
+            {
+                "file": "data/synthetic/events.jsonl",
+                "line": 253,
+                "event_id": 695180
+            },
+            {
+                "file": "data/synthetic/events.jsonl",
+                "line": 256,
+                "event_id": 360085
+            },
+            {
+                "file": "data/synthetic/events.jsonl",
+                "line": 257,
+                "event_id": 266031
+            },
+            {
+                "file": "data/synthetic/events.jsonl",
+                "line": 258,
+                "event_id": 929780
+            },
+            {
+                "file": "data/synthetic/events.jsonl",
+                "line": 259,
+                "event_id": 417526
+            },
+            {
+                "file": "data/synthetic/events.jsonl",
+                "line": 261,
+                "event_id": 630369
+            },
+            {
+                "file": "data/synthetic/events.jsonl",
+                "line": 264,
+                "event_id": 499228
+            },
+            {
+                "file": "data/synthetic/events.jsonl",
+                "line": 276,
+                "event_id": 884796
+            },
+            {
+                "file": "data/synthetic/events.jsonl",
+                "line": 2,
+                "event_id": 591442
+            },
+            {
+                "file": "data/synthetic/events.jsonl",
+                "line": 13,
+                "event_id": 440790
+            },
+            {
+                "file": "data/synthetic/events.jsonl",
+                "line": 21,
+                "event_id": 136936
+            },
+            {
+                "file": "data/synthetic/events.jsonl",
+                "line": 25,
+                "event_id": 658822
+            },
+            {
+                "file": "data/synthetic/events.jsonl",
+                "line": 26,
+                "event_id": 718563
+            },
+            {
+                "file": "data/synthetic/events.jsonl",
+                "line": 27,
+                "event_id": 704148
+            },
+            {
+                "file": "data/synthetic/events.jsonl",
+                "line": 30,
+                "event_id": 532965
+            },
+            {
+                "file": "data/synthetic/events.jsonl",
+                "line": 32,
+                "event_id": 684681
+            },
+            {
+                "file": "data/synthetic/events.jsonl",
+                "line": 33,
+                "event_id": 380842
+            },
+            {
+                "file": "data/synthetic/events.jsonl",
+                "line": 38,
+                "event_id": 688795
+            },
+            {
+                "file": "data/synthetic/events.jsonl",
+                "line": 39,
+                "event_id": 230472
+            },
+            {
+                "file": "data/synthetic/events.jsonl",
+                "line": 47,
+                "event_id": 307986
+            },
+            {
+                "file": "data/synthetic/events.jsonl",
+                "line": 54,
+                "event_id": 342546
+            },
+            {
+                "file": "data/synthetic/events.jsonl",
+                "line": 55,
+                "event_id": 199875
+            },
+            {
+                "file": "data/synthetic/events.jsonl",
+                "line": 66,
+                "event_id": 745551
+            },
+            {
+                "file": "data/synthetic/events.jsonl",
+                "line": 80,
+                "event_id": 141486
+            },
+            {
+                "file": "data/synthetic/events.jsonl",
+                "line": 82,
+                "event_id": 829906
+            },
+            {
+                "file": "data/synthetic/events.jsonl",
+                "line": 95,
+                "event_id": 974462
+            },
+            {
+                "file": "data/synthetic/events.jsonl",
+                "line": 108,
+                "event_id": 952824
+            },
+            {
+                "file": "data/synthetic/events.jsonl",
+                "line": 117,
+                "event_id": 129176
+            },
+            {
+                "file": "data/synthetic/events.jsonl",
+                "line": 122,
+                "event_id": 596569
+            },
+            {
+                "file": "data/synthetic/events.jsonl",
+                "line": 135,
+                "event_id": 430912
+            },
+            {
+                "file": "data/synthetic/events.jsonl",
+                "line": 142,
+                "event_id": 209915
+            },
+            {
+                "file": "data/synthetic/events.jsonl",
+                "line": 143,
+                "event_id": 403812
+            },
+            {
+                "file": "data/synthetic/events.jsonl",
+                "line": 161,
+                "event_id": 991884
+            },
+            {
+                "file": "data/synthetic/events.jsonl",
+                "line": 163,
+                "event_id": 588518
+            },
+            {
+                "file": "data/synthetic/events.jsonl",
+                "line": 164,
+                "event_id": 379359
+            },
+            {
+                "file": "data/synthetic/events.jsonl",
+                "line": 170,
+                "event_id": 961118
+            },
+            {
+                "file": "data/synthetic/events.jsonl",
+                "line": 172,
+                "event_id": 652924
+            },
+            {
+                "file": "data/synthetic/events.jsonl",
+                "line": 180,
+                "event_id": 562760
+            },
+            {
+                "file": "data/synthetic/events.jsonl",
+                "line": 181,
+                "event_id": 481456
+            },
+            {
+                "file": "data/synthetic/events.jsonl",
+                "line": 183,
+                "event_id": 477803
+            },
+            {
+                "file": "data/synthetic/events.jsonl",
+                "line": 186,
+                "event_id": 494051
+            },
+            {
+                "file": "data/synthetic/events.jsonl",
+                "line": 201,
+                "event_id": 335822
+            },
+            {
+                "file": "data/synthetic/events.jsonl",
+                "line": 203,
+                "event_id": 138391
+            },
+            {
+                "file": "data/synthetic/events.jsonl",
+                "line": 212,
+                "event_id": 467098
+            },
+            {
+                "file": "data/synthetic/events.jsonl",
+                "line": 218,
+                "event_id": 200819
+            },
+            {
+                "file": "data/synthetic/events.jsonl",
+                "line": 227,
+                "event_id": 541179
+            },
+            {
+                "file": "data/synthetic/events.jsonl",
+                "line": 239,
+                "event_id": 652663
+            },
+            {
+                "file": "data/synthetic/events.jsonl",
+                "line": 267,
+                "event_id": 867047
+            }
+        ],
+        "error": "HTTP Error 400: Bad Request"
+    }
+}

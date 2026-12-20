@@ -1,12 +1,161 @@
-
-const API_BASE = "http://127.0.0.1:8000";
+const API_BASE = window.location.origin;
 const ALERTS_URL = `${API_BASE}/alerts`;
 const CASES_URL = `${API_BASE}/cases`;
 const INVESTIGATE_URL = `${API_BASE}/investigate`;
 
 const PAGE_SIZE = 20;
-const ANALYST_NAME = "SOC Analyst";
 
+// ==================================================
+// ANALYST LOGIN (session token)
+// ==================================================
+
+const nativeFetch = window.fetch.bind(window);
+
+let sessionToken = sessionStorage.getItem("soc_session_token") || "";
+let ANALYST_NAME = sessionStorage.getItem("soc_username") || "";
+let loginPromise = null;
+
+const loginOverlay = document.getElementById("login-overlay");
+const loginForm = document.getElementById("login-form");
+const loginError = document.getElementById("login-error");
+const loginSubmit = document.getElementById("login-submit");
+const currentUserLabel = document.getElementById("current-user");
+const logoutButton = document.getElementById("logout-button");
+
+function updateUserDisplay() {
+    if (currentUserLabel) {
+        currentUserLabel.textContent = ANALYST_NAME
+            ? `Signed in as ${ANALYST_NAME}`
+            : "Not signed in";
+    }
+
+    if (logoutButton) {
+        logoutButton.hidden = !ANALYST_NAME;
+    }
+}
+
+function setSession(token, username) {
+    sessionToken = token;
+    ANALYST_NAME = username;
+    sessionStorage.setItem("soc_session_token", token);
+    sessionStorage.setItem("soc_username", username);
+    updateUserDisplay();
+}
+
+function clearSession() {
+    sessionToken = "";
+    ANALYST_NAME = "";
+    sessionStorage.removeItem("soc_session_token");
+    sessionStorage.removeItem("soc_username");
+    updateUserDisplay();
+}
+
+function requestLogin(message = "") {
+    if (loginPromise) {
+        return loginPromise;
+    }
+
+    loginError.textContent = message;
+    loginOverlay.hidden = false;
+    document.getElementById("login-username").focus();
+
+    loginPromise = new Promise((resolve) => {
+        loginForm.onsubmit = async (event) => {
+            event.preventDefault();
+
+            const username = document
+                .getElementById("login-username").value.trim();
+            const password = document
+                .getElementById("login-password").value;
+
+            loginSubmit.disabled = true;
+            loginError.textContent = "";
+
+            try {
+                const response = await nativeFetch(`${API_BASE}/login`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ username, password })
+                });
+
+                const data = await response.json().catch(() => ({}));
+
+                if (!response.ok) {
+                    loginError.textContent =
+                        typeof data.detail === "string"
+                            ? data.detail
+                            : "Sign-in failed. Check your details.";
+                    return;
+                }
+
+                setSession(data.token, data.username);
+                loginForm.reset();
+                loginOverlay.hidden = true;
+                loginPromise = null;
+                resolve();
+
+            } catch (error) {
+                loginError.textContent =
+                    "Cannot reach the server. Is it running?";
+
+            } finally {
+                loginSubmit.disabled = false;
+            }
+        };
+    });
+
+    return loginPromise;
+}
+
+window.fetch = async function (resource, options = {}) {
+    const requestUrl =
+        typeof resource === "string"
+            ? resource
+            : resource.url;
+
+    if (
+        !requestUrl.startsWith(API_BASE) ||
+        requestUrl === `${API_BASE}/login`
+    ) {
+        return nativeFetch(resource, options);
+    }
+
+    if (!sessionToken) {
+        await requestLogin();
+    }
+
+    const send = () => {
+        const headers = new Headers(options.headers || {});
+        headers.set("Authorization", `Bearer ${sessionToken}`);
+        return nativeFetch(resource, { ...options, headers });
+    };
+
+    let response = await send();
+
+    if (response.status === 401) {
+        clearSession();
+        await requestLogin("Your session expired. Please sign in again.");
+        response = await send();
+    }
+
+    return response;
+};
+
+if (logoutButton) {
+    logoutButton.addEventListener("click", async () => {
+        if (sessionToken) {
+            await nativeFetch(`${API_BASE}/logout`, {
+                method: "POST",
+                headers: { Authorization: `Bearer ${sessionToken}` }
+            }).catch(() => {});
+        }
+
+        clearSession();
+        window.location.reload();
+    });
+}
+
+updateUserDisplay();
 let allAlerts = [];
 let filteredAlerts = [];
 let allCases = [];
@@ -681,7 +830,6 @@ async function investigateSelectedAlert() {
 
 // ==================================================
 // CASE MANAGEMENT INITIALIZATION
-// FIXED: PRESERVE EXISTING HTML CONTAINER
 // ==================================================
 
 function initializeCasesSection() {
@@ -689,7 +837,6 @@ function initializeCasesSection() {
     const section = document.getElementById("cases-section");
     if (!section) return;
 
-    // Use the existing HTML container.
     let container = document.getElementById("cases-container");
 
     if (!container) {
@@ -698,8 +845,6 @@ function initializeCasesSection() {
         section.appendChild(container);
     }
 
-    // Create the details panel directly under the section.
-    // It will not be deleted when renderCases() updates the list.
     let details = document.getElementById("case-details");
 
     if (!details) {
@@ -709,7 +854,6 @@ function initializeCasesSection() {
         section.appendChild(details);
     }
 
-    // Remove the old loading state without replacing the container.
     const emptyState = container.querySelector(".empty-state");
 
     if (emptyState) {
@@ -879,7 +1023,6 @@ function renderCases() {
 
 async function viewCase(caseId) {
 
-    // Always retrieve the persistent details container.
     const details = document.getElementById("case-details");
 
     if (!details) {
@@ -1826,55 +1969,24 @@ function initializeReportsSection() {
     const section = document.getElementById("reports-section");
     if (!section) return;
 
-    section.innerHTML = `
-        <div class="section-heading">
-            <div>
-                <h2>Daily Client Reports</h2>
-                <p>
-                    Generate daily security activity and investigation summaries.
-                </p>
-            </div>
-        </div>
+    // Preserve the original Reports Centre HTML in index.html.
+    // Do not replace section.innerHTML here.
 
-        <div class="detail-block">
+    const dateInput = document.getElementById("report-date");
 
-            <h3>Generate Security Report</h3>
+    if (dateInput && !dateInput.value) {
+        dateInput.value = getTodayDateKey();
+    }
 
-            <p>
-                Select a date to generate a report from the alerts and
-                saved investigations currently available in the dashboard.
-            </p>
+    // Prevent duplicate event listeners if initialization runs again.
+    if (section.dataset.reportHandlersBound === "true") {
+        return;
+    }
 
-            <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:end;margin-top:16px">
+    section.dataset.reportHandlersBound = "true";
 
-                <div>
-                    <label for="report-date">Report Date</label>
-                    <input
-                        type="date"
-                        id="report-date"
-                        value="${getTodayDateKey()}"
-                        style="display:block;margin-top:8px;padding:10px;max-width:220px"
-                    >
-                </div>
-
-                <button
-                    type="button"
-                    id="generate-report-button"
-                    class="view-case-button">
-                    Generate Daily Report
-                </button>
-
-            </div>
-
-            <p id="report-status" style="margin-top:16px">
-                Waiting for alert and case data...
-            </p>
-
-        </div>
-
-        <div id="daily-report-output"></div>
-    `;
-
+    // Delegated events also handle the Download button,
+    // which is created dynamically after report generation.
     section.addEventListener("click", event => {
 
         if (event.target.closest("#generate-report-button")) {

@@ -8,3 +8,13 @@ __pycache__/
 .coverage
 dist/
 build/
+
+# local-only files
+data/soc.db*
+*.bak
+*.zip
+*.migrated
+*.day4-backup
+patch_correlation.py
+requirements.dev.txt
+zipcheck/

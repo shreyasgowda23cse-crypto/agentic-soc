@@ -1,11 +1,10 @@
-
 import json
 import os
-import tempfile
+import sqlite3
 
-from pathlib import Path
-from threading import RLock
+from contextlib import closing, contextmanager
 from datetime import datetime, timezone
+from pathlib import Path
 
 
 # --------------------------------------------------
@@ -14,11 +13,13 @@ from datetime import datetime, timezone
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 
-INCIDENT_DIRECTORY = PROJECT_ROOT / "data" / "incidents"
+DATA_DIRECTORY = PROJECT_ROOT / "data"
 
-CASES_FILE = INCIDENT_DIRECTORY / "cases.json"
+DB_FILE = Path(
+    os.getenv("SOC_DB_PATH", str(DATA_DIRECTORY / "soc.db"))
+)
 
-_STORAGE_LOCK = RLock()
+LEGACY_CASES_FILE = DATA_DIRECTORY / "incidents" / "cases.json"
 
 VALID_VERDICTS = {
     "TRUE_POSITIVE",
@@ -26,14 +27,196 @@ VALID_VERDICTS = {
     "NEEDS_REVIEW"
 }
 
+NOT_FOUND_MESSAGE = "Incident case not found."
+CLOSED_MESSAGE = "Incident case is closed and cannot be modified."
+
 
 # --------------------------------------------------
 # TIMESTAMP
 # --------------------------------------------------
 
 def _current_timestamp():
-
     return datetime.now(timezone.utc).isoformat()
+
+
+# --------------------------------------------------
+# DATABASE CONNECTION AND TRANSACTIONS
+# --------------------------------------------------
+
+def _connect():
+    DB_FILE.parent.mkdir(parents=True, exist_ok=True)
+
+    # isolation_level=None: transactions are controlled explicitly.
+    connection = sqlite3.connect(
+        DB_FILE,
+        timeout=30,
+        isolation_level=None
+    )
+    connection.row_factory = sqlite3.Row
+    connection.execute("PRAGMA journal_mode=WAL")
+    connection.execute("PRAGMA foreign_keys=ON")
+
+    return connection
+
+
+@contextmanager
+def _transaction(connection):
+    connection.execute("BEGIN IMMEDIATE")
+
+    try:
+        yield
+        connection.execute("COMMIT")
+
+    except Exception:
+        connection.execute("ROLLBACK")
+        raise
+
+
+SCHEMA = """
+CREATE TABLE IF NOT EXISTS cases (
+    case_id     TEXT PRIMARY KEY,
+    created_at  TEXT NOT NULL,
+    status      TEXT,
+    case_status TEXT,
+    data        TEXT NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_cases_created
+    ON cases (created_at);
+
+CREATE TABLE IF NOT EXISTS case_history (
+    id        INTEGER PRIMARY KEY AUTOINCREMENT,
+    case_id   TEXT NOT NULL REFERENCES cases (case_id),
+    action    TEXT NOT NULL,
+    analyst   TEXT NOT NULL,
+    details   TEXT NOT NULL,
+    timestamp TEXT NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_history_case
+    ON case_history (case_id);
+"""
+
+
+# --------------------------------------------------
+# HISTORY HELPERS
+# --------------------------------------------------
+
+def _add_history(connection, case_id, action, analyst, details,
+                 timestamp=None):
+    connection.execute(
+        "INSERT INTO case_history "
+        "(case_id, action, analyst, details, timestamp) "
+        "VALUES (?, ?, ?, ?, ?)",
+        (
+            case_id,
+            action,
+            analyst,
+            json.dumps(details, default=str),
+            timestamp or _current_timestamp()
+        )
+    )
+
+
+def _history_for(connection, case_ids):
+    history = {case_id: [] for case_id in case_ids}
+
+    if not case_ids:
+        return history
+
+    placeholders = ",".join("?" * len(case_ids))
+
+    rows = connection.execute(
+        "SELECT case_id, action, analyst, details, timestamp "
+        "FROM case_history "
+        f"WHERE case_id IN ({placeholders}) "
+        "ORDER BY id",
+        list(case_ids)
+    ).fetchall()
+
+    for row in rows:
+        history[row["case_id"]].append({
+            "action": row["action"],
+            "analyst": row["analyst"],
+            "details": json.loads(row["details"]),
+            "timestamp": row["timestamp"]
+        })
+
+    return history
+
+
+def _build_case(row, history):
+    case = json.loads(row["data"])
+    case["activity_log"] = history
+    return case
+
+
+# --------------------------------------------------
+# ONE-TIME IMPORT OF THE OLD cases.json
+# --------------------------------------------------
+
+def _migrate_legacy_json(connection):
+    if not LEGACY_CASES_FILE.exists():
+        return
+
+    count = connection.execute(
+        "SELECT COUNT(*) FROM cases"
+    ).fetchone()[0]
+
+    if count > 0:
+        return
+
+    with open(LEGACY_CASES_FILE, "r", encoding="utf-8") as file:
+        legacy_cases = json.load(file)
+
+    if not isinstance(legacy_cases, dict):
+        return
+
+    with _transaction(connection):
+        for case_id, case in legacy_cases.items():
+            if not isinstance(case, dict):
+                continue
+
+            activity = case.pop("activity_log", [])
+
+            connection.execute(
+                "INSERT OR IGNORE INTO cases "
+                "(case_id, created_at, status, case_status, data) "
+                "VALUES (?, ?, ?, ?, ?)",
+                (
+                    case_id,
+                    case.get("created_at", _current_timestamp()),
+                    case.get("status"),
+                    case.get("case_status"),
+                    json.dumps(case, default=str)
+                )
+            )
+
+            if not isinstance(activity, list):
+                continue
+
+            for entry in activity:
+                if not isinstance(entry, dict):
+                    continue
+
+                details = entry.get("details", {})
+                analyst = "SOC Analyst"
+
+                if isinstance(details, dict):
+                    analyst = details.get("analyst", analyst)
+
+                _add_history(
+                    connection,
+                    case_id,
+                    str(entry.get("action", "UNKNOWN")),
+                    str(analyst),
+                    details,
+                    entry.get("timestamp")
+                )
+
+    LEGACY_CASES_FILE.rename(
+        LEGACY_CASES_FILE.with_name("cases.json.migrated")
+    )
 
 
 # --------------------------------------------------
@@ -41,107 +224,11 @@ def _current_timestamp():
 # --------------------------------------------------
 
 def initialize_storage():
+    with closing(_connect()) as connection:
+        connection.executescript(SCHEMA)
+        _migrate_legacy_json(connection)
 
-    with _STORAGE_LOCK:
-
-        INCIDENT_DIRECTORY.mkdir(
-            parents=True,
-            exist_ok=True
-        )
-
-        if not CASES_FILE.exists():
-            _write_cases({})
-
-    return str(CASES_FILE)
-
-
-# --------------------------------------------------
-# READ INCIDENT DATABASE
-# --------------------------------------------------
-
-def _read_cases():
-
-    INCIDENT_DIRECTORY.mkdir(
-        parents=True,
-        exist_ok=True
-    )
-
-    if not CASES_FILE.exists():
-        return {}
-
-    try:
-
-        with open(
-            CASES_FILE,
-            "r",
-            encoding="utf-8"
-        ) as file:
-
-            cases = json.load(file)
-
-        if not isinstance(cases, dict):
-            raise ValueError(
-                "Incident database must contain a JSON object."
-            )
-
-        return cases
-
-    except json.JSONDecodeError as error:
-
-        raise RuntimeError(
-            "Incident database is corrupted. "
-            "Original data has been preserved."
-        ) from error
-
-
-# --------------------------------------------------
-# WRITE INCIDENT DATABASE
-# --------------------------------------------------
-
-def _write_cases(cases):
-
-    INCIDENT_DIRECTORY.mkdir(
-        parents=True,
-        exist_ok=True
-    )
-
-    temporary_path = None
-
-    try:
-
-        with tempfile.NamedTemporaryFile(
-            mode="w",
-            encoding="utf-8",
-            dir=INCIDENT_DIRECTORY,
-            suffix=".tmp",
-            delete=False
-        ) as temporary_file:
-
-            temporary_path = Path(temporary_file.name)
-
-            json.dump(
-                cases,
-                temporary_file,
-                indent=4,
-                ensure_ascii=False
-            )
-
-            temporary_file.flush()
-            os.fsync(temporary_file.fileno())
-
-        os.replace(
-            temporary_path,
-            CASES_FILE
-        )
-
-    finally:
-
-        if (
-            temporary_path is not None
-            and temporary_path.exists()
-        ):
-
-            temporary_path.unlink()
+    return str(DB_FILE)
 
 
 # --------------------------------------------------
@@ -149,7 +236,6 @@ def _write_cases(cases):
 # --------------------------------------------------
 
 def save_incident_case(case):
-
     if not isinstance(case, dict):
         raise ValueError("Case must be a dictionary.")
 
@@ -158,19 +244,58 @@ def save_incident_case(case):
     if not isinstance(case_id, str) or not case_id.strip():
         raise ValueError("Invalid incident case ID.")
 
-    with _STORAGE_LOCK:
+    stored = dict(case)
+    stored.pop("activity_log", None)
 
-        cases = _read_cases()
+    # The brief requires a failed model call to produce an
+    # "untriaged" case.
+    if stored.get("status") == "model_unavailable":
+        stored["status"] = "untriaged"
 
-        cases[case_id] = case
+    initialize_storage()
 
-        _write_cases(cases)
+    with closing(_connect()) as connection:
+        with _transaction(connection):
+            exists = connection.execute(
+                "SELECT 1 FROM cases WHERE case_id = ?",
+                (case_id,)
+            ).fetchone()
+
+            connection.execute(
+                "INSERT INTO cases "
+                "(case_id, created_at, status, case_status, data) "
+                "VALUES (?, ?, ?, ?, ?) "
+                "ON CONFLICT(case_id) DO UPDATE SET "
+                "status = excluded.status, "
+                "case_status = excluded.case_status, "
+                "data = excluded.data",
+                (
+                    case_id,
+                    stored.get("created_at", _current_timestamp()),
+                    stored.get("status"),
+                    stored.get("case_status"),
+                    json.dumps(stored, default=str)
+                )
+            )
+
+            if not exists:
+                _add_history(
+                    connection,
+                    case_id,
+                    "CASE_CREATED",
+                    "system",
+                    {"status": stored.get("status")}
+                )
+
+        total = connection.execute(
+            "SELECT COUNT(*) FROM cases"
+        ).fetchone()[0]
 
     return {
         "success": True,
         "case_id": case_id,
-        "total_cases": len(cases),
-        "storage_file": str(CASES_FILE)
+        "total_cases": total,
+        "storage_file": str(DB_FILE)
     }
 
 
@@ -179,26 +304,28 @@ def save_incident_case(case):
 # --------------------------------------------------
 
 def get_incident_case(case_id):
-
     if not isinstance(case_id, str):
         raise ValueError("Case ID must be a string.")
 
-    with _STORAGE_LOCK:
+    initialize_storage()
 
-        cases = _read_cases()
+    with closing(_connect()) as connection:
+        row = connection.execute(
+            "SELECT * FROM cases WHERE case_id = ?",
+            (case_id,)
+        ).fetchone()
 
-        case = cases.get(case_id)
-
-        if case is None:
-
+        if row is None:
             return {
                 "success": False,
-                "message": "Incident case not found."
+                "message": NOT_FOUND_MESSAGE
             }
+
+        history = _history_for(connection, [case_id])[case_id]
 
         return {
             "success": True,
-            "case": case
+            "case": _build_case(row, history)
         }
 
 
@@ -207,7 +334,6 @@ def get_incident_case(case_id):
 # --------------------------------------------------
 
 def list_incident_cases(limit=50):
-
     try:
         limit = int(limit)
     except (ValueError, TypeError):
@@ -215,43 +341,103 @@ def list_incident_cases(limit=50):
 
     limit = max(1, min(limit, 100))
 
-    with _STORAGE_LOCK:
+    initialize_storage()
 
-        cases = _read_cases()
+    with closing(_connect()) as connection:
+        total = connection.execute(
+            "SELECT COUNT(*) FROM cases"
+        ).fetchone()[0]
 
-        all_cases = list(cases.values())
+        rows = connection.execute(
+            "SELECT * FROM cases ORDER BY created_at DESC LIMIT ?",
+            (limit,)
+        ).fetchall()
 
-        all_cases.sort(
-            key=lambda case: case.get("created_at", ""),
-            reverse=True
+        history = _history_for(
+            connection,
+            [row["case_id"] for row in rows]
         )
 
-        return {
-            "success": True,
-            "total_cases": len(all_cases),
-            "returned": min(len(all_cases), limit),
-            "cases": all_cases[:limit]
-        }
+        cases = [
+            _build_case(row, history[row["case_id"]])
+            for row in rows
+        ]
+
+    return {
+        "success": True,
+        "total_cases": total,
+        "returned": len(cases),
+        "cases": cases
+    }
 
 
 # --------------------------------------------------
-# RECORD ANALYST ACTIVITY
+# SHARED READ-MODIFY-WRITE HELPER
 # --------------------------------------------------
 
-def _record_activity(case, action, details):
+def _modify_case(case_id, apply_change):
+    """
+    Loads one case inside a write transaction, refuses closed cases,
+    lets apply_change(case) change it and return
+    (action, analyst, details, result), then saves the case and
+    records the history entry.
+    """
+    if not isinstance(case_id, str):
+        raise ValueError("Case ID must be a string.")
 
-    if not isinstance(case.get("activity_log"), list):
-        case["activity_log"] = []
+    initialize_storage()
 
-    case["activity_log"].append({
+    with closing(_connect()) as connection:
+        with _transaction(connection):
+            row = connection.execute(
+                "SELECT * FROM cases WHERE case_id = ?",
+                (case_id,)
+            ).fetchone()
 
-        "action": action,
+            if row is None:
+                return {
+                    "success": False,
+                    "message": NOT_FOUND_MESSAGE
+                }
 
-        "details": details,
+            case = json.loads(row["data"])
 
-        "timestamp": _current_timestamp()
+            if case.get("case_status") == "closed":
+                return {
+                    "success": False,
+                    "message": CLOSED_MESSAGE
+                }
 
-    })
+            action, analyst, details, result = apply_change(case)
+
+            connection.execute(
+                "UPDATE cases SET status = ?, case_status = ?, "
+                "data = ? WHERE case_id = ?",
+                (
+                    case.get("status"),
+                    case.get("case_status"),
+                    json.dumps(case, default=str),
+                    case_id
+                )
+            )
+
+            _add_history(connection, case_id, action, analyst, details)
+
+            return result
+
+
+def _clean_analyst(analyst):
+    if not isinstance(analyst, str) or not analyst.strip():
+        raise ValueError("Analyst name is required.")
+
+    return analyst.strip()[:100]
+
+
+def _review(case):
+    if not isinstance(case.get("analyst_review"), dict):
+        case["analyst_review"] = {}
+
+    return case["analyst_review"]
 
 
 # --------------------------------------------------
@@ -263,7 +449,6 @@ def update_analyst_verdict(
     verdict,
     analyst="SOC Analyst"
 ):
-
     verdict = str(verdict).upper().strip()
 
     if verdict not in VALID_VERDICTS:
@@ -272,45 +457,32 @@ def update_analyst_verdict(
             "FALSE_POSITIVE or NEEDS_REVIEW."
         )
 
-    with _STORAGE_LOCK:
+    analyst = _clean_analyst(analyst)
 
-        cases = _read_cases()
+    def apply_change(case):
+        review = _review(case)
+        previous = review.get("verdict")
 
-        case = cases.get(case_id)
+        review["verdict"] = verdict
+        review["analyst"] = analyst
+        review["updated_at"] = _current_timestamp()
 
-        if case is None:
-            return {
-                "success": False,
-                "message": "Incident case not found."
-            }
-
-        if not isinstance(case.get("analyst_review"), dict):
-            case["analyst_review"] = {}
-
-        case["analyst_review"]["verdict"] = verdict
-
-        case["analyst_review"]["analyst"] = analyst
-
-        case["analyst_review"]["updated_at"] = (
-            _current_timestamp()
-        )
-
-        _record_activity(
-            case,
+        return (
             "VERDICT_UPDATED",
+            analyst,
             {
                 "verdict": verdict,
+                "previous_verdict": previous,
                 "analyst": analyst
+            },
+            {
+                "success": True,
+                "case_id": case_id,
+                "verdict": verdict
             }
         )
 
-        _write_cases(cases)
-
-    return {
-        "success": True,
-        "case_id": case_id,
-        "verdict": verdict
-    }
+    return _modify_case(case_id, apply_change)
 
 
 # --------------------------------------------------
@@ -323,52 +495,41 @@ def override_ai_assessment(
     reason,
     analyst="SOC Analyst"
 ):
-
     if not isinstance(override, str) or not override.strip():
         raise ValueError("Override assessment is required.")
 
     if not isinstance(reason, str) or not reason.strip():
         raise ValueError("Override reason is required.")
 
-    with _STORAGE_LOCK:
+    if len(override) > 2000 or len(reason) > 2000:
+        raise ValueError("Override text exceeds 2000 characters.")
 
-        cases = _read_cases()
+    analyst = _clean_analyst(analyst)
 
-        case = cases.get(case_id)
-
-        if case is None:
-            return {
-                "success": False,
-                "message": "Incident case not found."
-            }
-
-        if not isinstance(case.get("analyst_review"), dict):
-            case["analyst_review"] = {}
-
-        case["analyst_review"]["ai_override"] = {
+    def apply_change(case):
+        _review(case)["ai_override"] = {
             "assessment": override.strip(),
             "reason": reason.strip(),
             "analyst": analyst,
             "timestamp": _current_timestamp()
         }
 
-        _record_activity(
-            case,
+        return (
             "AI_ASSESSMENT_OVERRIDDEN",
+            analyst,
             {
                 "assessment": override.strip(),
                 "reason": reason.strip(),
                 "analyst": analyst
+            },
+            {
+                "success": True,
+                "case_id": case_id,
+                "override": override.strip()
             }
         )
 
-        _write_cases(cases)
-
-    return {
-        "success": True,
-        "case_id": case_id,
-        "override": override.strip()
-    }
+    return _modify_case(case_id, apply_change)
 
 
 # --------------------------------------------------
@@ -380,54 +541,40 @@ def add_analyst_comment(
     comment,
     analyst="SOC Analyst"
 ):
-
     if not isinstance(comment, str) or not comment.strip():
         raise ValueError("Comment cannot be empty.")
 
     if len(comment) > 5000:
         raise ValueError("Comment exceeds 5000 characters.")
 
-    with _STORAGE_LOCK:
+    analyst = _clean_analyst(analyst)
 
-        cases = _read_cases()
+    def apply_change(case):
+        review = _review(case)
 
-        case = cases.get(case_id)
+        if not isinstance(review.get("comments"), list):
+            review["comments"] = []
 
-        if case is None:
-            return {
-                "success": False,
-                "message": "Incident case not found."
-            }
-
-        if not isinstance(case.get("analyst_review"), dict):
-            case["analyst_review"] = {}
-
-        if not isinstance(case["analyst_review"].get("comments"), list):
-            case["analyst_review"]["comments"] = []
-
-        comment_record = {
+        record = {
             "comment": comment.strip(),
             "analyst": analyst,
             "timestamp": _current_timestamp()
         }
 
-        case["analyst_review"]["comments"].append(
-            comment_record
-        )
+        review["comments"].append(record)
 
-        _record_activity(
-            case,
+        return (
             "COMMENT_ADDED",
-            comment_record
+            analyst,
+            record,
+            {
+                "success": True,
+                "case_id": case_id,
+                "comment": record
+            }
         )
 
-        _write_cases(cases)
-
-    return {
-        "success": True,
-        "case_id": case_id,
-        "comment": comment_record
-    }
+    return _modify_case(case_id, apply_change)
 
 
 # --------------------------------------------------
@@ -439,7 +586,6 @@ def close_incident_case(
     closing_reason,
     analyst="SOC Analyst"
 ):
-
     if (
         not isinstance(closing_reason, str)
         or not closing_reason.strip()
@@ -449,49 +595,32 @@ def close_incident_case(
     if len(closing_reason) > 2000:
         raise ValueError("Closing reason exceeds 2000 characters.")
 
-    with _STORAGE_LOCK:
+    analyst = _clean_analyst(analyst)
 
-        cases = _read_cases()
-
-        case = cases.get(case_id)
-
-        if case is None:
-            return {
-                "success": False,
-                "message": "Incident case not found."
-            }
-
-        if case.get("case_status") == "closed":
-            return {
-                "success": False,
-                "message": "Incident case is already closed."
-            }
-
+    def apply_change(case):
         case["case_status"] = "closed"
-
         case["closed_at"] = _current_timestamp()
-
         case["closing_reason"] = closing_reason.strip()
-
         case["closed_by"] = analyst
 
-        _record_activity(
-            case,
+        return (
             "CASE_CLOSED",
+            analyst,
             {
                 "closing_reason": closing_reason.strip(),
                 "analyst": analyst
+            },
+            {
+                "success": True,
+                "case_id": case_id,
+                "case_status": "closed",
+                "closing_reason": closing_reason.strip()
             }
         )
 
-        _write_cases(cases)
-
-    return {
-        "success": True,
-        "case_id": case_id,
-        "case_status": "closed",
-        "closing_reason": closing_reason.strip()
-    }
+    # A closed case is refused by _modify_case, so a second close
+    # cannot overwrite the first closing reason.
+    return _modify_case(case_id, apply_change)
 
 
 # --------------------------------------------------
@@ -499,22 +628,23 @@ def close_incident_case(
 # --------------------------------------------------
 
 def storage_health():
-
     try:
-
         initialize_storage()
 
-        cases = _read_cases()
+        with closing(_connect()) as connection:
+            total = connection.execute(
+                "SELECT COUNT(*) FROM cases"
+            ).fetchone()[0]
 
         return {
             "success": True,
             "storage_available": True,
-            "total_cases": len(cases),
-            "storage_file": str(CASES_FILE)
+            "storage_engine": "sqlite",
+            "total_cases": total,
+            "storage_file": str(DB_FILE)
         }
 
     except Exception as error:
-
         return {
             "success": False,
             "storage_available": False,
