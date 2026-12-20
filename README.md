@@ -167,6 +167,4 @@ docs/        accuracy.md
 tests/       tests
 ```
 
-See `CHANGELOG.md` for version history.
-'@ | Set-Content README.md -Encoding utf8
-code README.md
+
