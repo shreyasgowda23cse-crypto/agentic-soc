@@ -17,21 +17,6 @@
 
 A SOC triage tool for a small office. It raises alerts from Windows and Linux security events, investigates them with read-only tools and keeps every log on your own machine.
 
-## Results at a glance
-
-Measured on synthetic data: 20,000 events with 11 planted incidents (8 real, 3 benign decoys).
-
-| Measure | Result |
-|---|---|
-| Real incidents detected by the rules | 8 of 8 |
-| Decoys that also raised alerts | 3 of 3 |
-| Total alerts | 16 |
-| Agent verdicts matching ground truth | 3 of 6 incidents run |
-| Sent to a human (`NEEDS_REVIEW`) | 2 of 6 |
-| Model failed (`untriaged`) | 1 of 6 |
-| Time per investigation on CPU | about 2 minutes |
-
-The agent has not been run on the other 5 incidents, and none of this predicts performance on real logs. See [docs/accuracy.md](docs/accuracy.md) for each case.
 
 ## How it works
 
