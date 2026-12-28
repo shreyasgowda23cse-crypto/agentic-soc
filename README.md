@@ -11,7 +11,7 @@
 
 [Results](#results-at-a-glance) · [How it works](#how-it-works) · [Quick start](#quick-start) · [Limits](#known-limits)
 
-<img src="docs/images/dashboard.png" alt="Dashboard showing 16 alerts: 7 critical and 9 high" width="100%">
+<img src="docs/images/Dashboard.png" alt="Dashboard showing 16 alerts: 7 critical and 9 high" width="100%">
 
 </div>
 
