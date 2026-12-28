@@ -9,14 +9,21 @@
 ![SQLite](https://img.shields.io/badge/SQLite-003B57?logo=sqlite&logoColor=white)
 ![Ollama](https://img.shields.io/badge/Ollama-Gemma_3_4B-222222)
 
-[Results](#results-at-a-glance) · [How it works](#how-it-works) · [Quick start](#quick-start) · [Limits](#known-limits)
+[How it works](#how-it-works) · [Features](#features) · [Quick start](#quick-start) · [API](#api)
 
 <img src="docs/Dashboard.png" alt="Dashboard showing 16 alerts: 7 critical and 9 high" width="100%">
 
 </div>
 
-A SOC triage tool for a small office. It raises alerts from Windows and Linux security events, investigates them with read-only tools and keeps every log on your own machine.
+A local-first SOC triage tool for a small office. It raises alerts from Windows and Linux security events, investigates them with read-only tools and keeps every log on your own machine.
 
+## Highlights
+
+- **Private by design:** the AI model runs locally through Ollama
+- **Human in control:** the agent proposes and the analyst decides
+- **Traceable evidence:** conclusions cite the file, line and event ID
+- **Full audit trail:** analyst actions and agent runs are recorded
+- **Sample data included:** 20,000 synthetic events with planted attack scenarios ([evaluation report](docs/accuracy.md))
 
 ## How it works
 
@@ -31,20 +38,12 @@ flowchart LR
     G --> H[(SQLite case history)]
 ```
 
-### Design decisions
-
-- **Rules detect, the model investigates.** Detection is repeatable and testable, and does not depend on the model.
-- **The analyst decides.** The agent only proposes. Overrides and closures are recorded with username and time.
-- **Read-only tools.** The agent can look up evidence but cannot change systems.
-- **Failures stay visible.** If the model fails or times out, the case is saved as `untriaged` with its evidence.
-- **Evidence you can check.** Conclusions cite the file, line and event ID.
-
 ## Detection rules
 
-| ID | Fires when | Severity |
+| ID | Detects | Severity |
 |---|---|---|
-| AUTH-001 | 5 or more failed logins from one IP, gaps of 10 minutes or less | High |
-| AUTH-002 | Successful login from that IP within 30 minutes of the burst | Critical |
+| AUTH-001 | Brute force: 5+ failed logins from one IP in a burst | High |
+| AUTH-002 | Successful login within 30 minutes of a brute-force burst | Critical |
 | PRIV-001 | New admin account or privilege command | Critical |
 | PS-001 | Encoded, hidden or download PowerShell | High |
 
@@ -73,12 +72,7 @@ python -m uvicorn backend.main:app --host 127.0.0.1 --port 8000
 
 Open http://127.0.0.1:8000, sign in, pick an alert and click **Investigate**. For the daily report, choose **2026-12-13**, the date of the sample events.
 
-A Docker setup (`.\setup.ps1`) is included but has not been tested on a clean machine.
-
 ## Configuration
-
-<details>
-<summary>Show configuration</summary>
 
 All settings are optional. Copy `.env.example` to `.env`, then add `--env-file .env` to the run command.
 
@@ -87,31 +81,20 @@ All settings are optional. Copy `.env.example` to `.env`, then add `--env-file .
 | `OLLAMA_MODEL` | `gemma3:4b` | Triage model |
 | `OLLAMA_URL` | `http://localhost:11434/api/chat` | Ollama endpoint |
 | `MAX_TOOL_CALLS` | `2` | Extra lookups the model may request |
-| `OLLAMA_REQUEST_TIMEOUT` | `180` | Seconds per model call |
-| `INVESTIGATION_BUDGET_SECONDS` | `300` | Total seconds per investigation |
 | `SESSION_HOURS` | `8` | Login session length |
 | `SOC_DB_PATH` | `data/soc.db` | Database location |
-| `SOC_EVENTS_FILE` | `data/synthetic/events.jsonl` | Evidence source file |
-
-</details>
 
 ## API
 
-<details>
-<summary>Show api</summary>
-
-Interactive docs are at http://127.0.0.1:8000/docs. All API routes except `/health`, `/status`, `/storage/health` and `/login` need a bearer token.
+Interactive docs are at http://127.0.0.1:8000/docs. Protected routes use a bearer token from `POST /login`.
 
 | Endpoint | Purpose |
 |---|---|
-| `POST /login`, `POST /logout`, `GET /me` | Session |
 | `GET /alerts` | Alerts from the rules |
 | `POST /investigate` | Run the agent on an alert |
 | `GET /cases`, `GET /cases/{id}` | Cases and history |
 | `POST /cases/{id}/verdict`, `/override`, `/comments`, `/close` | Analyst actions |
 | `GET /traces`, `GET /system/health` | Agent runs and health |
-
-</details>
 
 ## Testing
 
@@ -120,35 +103,12 @@ pip install -r requirements-dev.txt
 python -m pytest -q
 ```
 
-## Troubleshooting
-
-<details>
-<summary>Show troubleshooting</summary>
-
-| Problem | Fix |
-|---|---|
-| Cases show `untriaged` | Check that Ollama is running and `ollama list` shows the model |
-| Investigation is slow | Use a GPU or a smaller model |
-| Page shows BACKEND OFFLINE | Clear site data for 127.0.0.1:8000 and reload |
-| Locked out | Wait 5 minutes or restart the server |
-| Forgot password | Run `python -m backend.create_user <name>` again |
-
-</details>
-
-## Known limits
-
-- Reads JSONL only; no raw syslog or EVTX parsers
-- Rules are written in Python, not Sigma
-- Brute-force detection groups by source IP only
-- No analyst assignment
-- Tested only on synthetic data
-
 ## Project layout
 
 ```text
 backend/    API, detection, agent, tools, storage, auth, health
 frontend/   Web console
 data/       Sample events, ground truth, known-bad IPs
-docs/       Accuracy report
+docs/       Screenshot and evaluation report
 tests/      API regression script
 ```
